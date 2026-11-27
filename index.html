@@ -55,7 +55,6 @@ input:focus{border-color:#ffcc00}
 </div>
 <div class="banner">⚡ Driver App • Accept Orders • Earn • From R30 Delivery</div>
 
-<!-- ============ AUTH ============ -->
 <div id="authPage" class="card">
   <h2>👋 Welcome Driver</h2>
   <p class="mut">Create driver account once, then login every time. Details saved on your phone.</p>
@@ -67,20 +66,15 @@ input:focus{border-color:#ffcc00}
   <div id="createForm">
     <label>Your Full Name</label>
     <input id="regName" placeholder="Your Full Name" autocomplete="name">
-
     <label>Your Phone Number</label>
     <input id="regPhone" placeholder="Your Phone Number" inputmode="tel" autocomplete="tel">
-
     <label>Your Area / Block</label>
     <input id="regArea" placeholder="Your Area / Block">
-
     <label>Your Bike / Car - e.g. Scooter / Bike / Car</label>
     <input id="regVehicle" placeholder="Your Bike / Car">
-
     <label>Create a Password</label>
     <input id="regPass" type="password" placeholder="Create a Password">
     <p class="small" style="text-align:left">Password can be letters + numbers. Example: Thabo123. Minimum 4 characters. You can use your name or number.</p>
-
     <button class="btn yellow" onclick="createAccount()">✅ CREATE MY DRIVER ACCOUNT</button>
     <p class="small">Already have account? Tap LOGIN above.</p>
   </div>
@@ -95,7 +89,6 @@ input:focus{border-color:#ffcc00}
   <p id="authMsg" style="color:red;font-weight:700;text-align:center"></p>
 </div>
 
-<!-- ============ MAIN ============ -->
 <div id="mainPage" class="hidden">
   <div class="card">
     <h2 id="welcomeName">Hello Driver 👋</h2>
@@ -113,10 +106,9 @@ input:focus{border-color:#ffcc00}
     <p class="small">Pull down / tap Refresh to see new orders from customers.</p>
   </div>
 
-  <!-- ENTER ORDER CODE - FOR 【entity-WHATSAPP¦canonical_name=WhatsApp】 ORDERS -->
   <div class="card">
-    <h2>🔑 Got Order Code from 【entity-WhatsApp¦canonical_name=WhatsApp】?</h2>
-    <p class="mut">Customer sends you order on 【entity-WhatsApp¦canonical_name=WhatsApp】 with code like KR-4821. Type it here to load it.</p>
+    <h2>🔑 Got Order Code from WhatsApp?</h2>
+    <p class="mut">Customer sends you order on WhatsApp with code like KR-4821. Type it here to load it.</p>
     <label>Order Code</label>
     <input id="codeInput" placeholder="Order Code">
     <button class="btn blue" onclick="findByCode()">🔍 FIND ORDER</button>
@@ -125,22 +117,18 @@ input:focus{border-color:#ffcc00}
 
   <div class="card">
     <h2>📦 Orders</h2>
-    <p class="mut">New orders from Customer App appear here + from 【entity-WhatsApp¦canonical_name=WhatsApp】.</p>
+    <p class="mut">New orders from Customer App appear here + from WhatsApp.</p>
     <div id="orderList"></div>
   </div>
 
   <div class="card">
     <h2>📞 Quick Actions</h2>
-    <button class="btn green" onclick="openWhatsApp()">📱 OPEN 【entity-WHATSAPP¦canonical_name=WhatsApp】</button>
+    <button class="btn green" onclick="openWhatsApp()">📱 OPEN WHATSAPP</button>
     <button class="btn black" onclick="clearDone()">🧹 CLEAR DELIVERED ORDERS</button>
   </div>
 </div>
 
 <script>
-// ========================================================
-// 🔥 FIREBASE KEYS - ADDED ONLY, DESIGN NOT CHANGED
-// SAME keys as Customer App - copy same apiKey / senderId / appId
-// ========================================================
 var firebaseConfig = {
   apiKey: "AIzaSyDVtAiDQa9QcuSCL2zj3LRiHf_1OdoUPrI",
   authDomain: "kasi-rush-be605.firebaseapp.com",
@@ -152,13 +140,10 @@ var firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 let firebaseListening = false;
-// ========================================================
-// ⚙️ SETTINGS
-// ========================================================
 const INBOX_KEY = 'kasi_driver_inbox';
-
 let currentDriver = null;
-let isOnline = false;
+// FIXED: Remember ONLINE status - saved on phone, survives refresh
+let isOnline = localStorage.getItem('kasi_driver_online') === '1';
 let orders = [];
 
 function showTab(t){
@@ -201,40 +186,44 @@ function loginSuccess(d){
   document.getElementById('mainPage').classList.remove('hidden');
   document.getElementById('welcomeName').innerText="Hello, "+d.name+" 👋";
   document.getElementById('welcomeInfo').innerText=d.phone+" • "+d.area+" • "+(d.vehicle||"");
+  updateOnlineUI();
   loadOrders();
 }
 function logout(){ localStorage.removeItem('kasi_driver_current'); location.reload(); }
-function toggleOnline(){
-  isOnline=!isOnline;
+
+// FIXED: Update ONLINE button without touching orders
+function updateOnlineUI(){
   document.getElementById('onlineText').innerText=isOnline?"You are ONLINE ✅":"You are OFFLINE";
   document.getElementById('onlineBtn').innerText=isOnline?"GO OFFLINE":"GO ONLINE";
   document.getElementById('onlineBtn').className=isOnline?"on":"off";
+}
+// FIXED: ONLINE stays until YOU press OFFLINE - saved to phone
+function toggleOnline(){
+  isOnline=!isOnline;
+  localStorage.setItem('kasi_driver_online', isOnline ? '1' : '0');
+  updateOnlineUI();
   if(isOnline) loadOrders();
 }
 
-// --- ORDERS - LINKED TO CUSTOMER APP ---
+// FIXED: Refresh does NOT change ONLINE/OFFLINE, does NOT wipe orders
 function loadOrders(){
-  // Keep old localStorage orders as backup
-  let localOrders = JSON.parse(localStorage.getItem(INBOX_KEY)||'[]');
-  if(!firebaseListening){
-    firebaseListening = true;
-    // 🔥 ADDED ONLY: Listen to Firebase LIVE - Customer orders appear instantly
-    firebase.database().ref('orders').on('value', function(snap){
-      var data = snap.val() || {};
-      var fbOrders = Object.keys(data).map(function(k){
-        var o = data[k]; o._fbKey = k; return o;
-      }).reverse();
-      // Merge Firebase + local, avoid duplicates by code
-      var codes = {};
-      fbOrders.forEach(function(o){ codes[o.code]=true; });
-      var onlyLocal = localOrders.filter(function(o){ return !codes[o.code]; });
-      orders = fbOrders.concat(onlyLocal);
-      renderOrders();
-    });
-  } else {
-    orders = localOrders;
+  if(firebaseListening){
     renderOrders();
+    return;
   }
+  firebaseListening = true;
+  firebase.database().ref('orders').on('value', function(snap){
+    var data = snap.val() || {};
+    var fbOrders = Object.keys(data).map(function(k){
+      var o = data[k]; o._fbKey = k; return o;
+    }).reverse();
+    var localOrders = JSON.parse(localStorage.getItem(INBOX_KEY)||'[]');
+    var codes = {};
+    fbOrders.forEach(function(o){ codes[o.code]=true; });
+    var onlyLocal = localOrders.filter(function(o){ return !codes[o.code]; });
+    orders = fbOrders.concat(onlyLocal);
+    renderOrders();
+  });
 }
 function saveOrders(){
   localStorage.setItem(INBOX_KEY, JSON.stringify(orders));
@@ -248,7 +237,6 @@ function renderOrders(){
   document.getElementById('statNew').innerText=newC;
   document.getElementById('statActive').innerText=actC;
   document.getElementById('statDone').innerText=doneC;
-
   if(orders.length===0){
     el.innerHTML="<p class='mut'>No orders yet.<br>1. Ask customer to place order in Customer App<br>2. Or ask them to send you Order Code on WhatsApp and type it above.</p>";
     return;
@@ -258,7 +246,6 @@ function renderOrders(){
     if(o.status.includes("ACCEPTED")){ cls+=" accepted"; badge='<span class="badge badge-acc">ACCEPTED</span>'; }
     if(o.status.includes("PICKED")){ cls+=" accepted"; badge='<span class="badge badge-pick">PICKED UP</span>'; }
     if(o.status.includes("DELIVERED")){ cls+=" done"; badge='<span class="badge badge-done">DELIVERED</span>'; }
-
     let btns="";
     if(o.status.includes("NEW")) btns+=`<button class="btn green" onclick="changeStatus(${i},'ACCEPTED - Driver is coming')">✅ ACCEPT ORDER</button>`;
     if(o.status.includes("ACCEPTED")) btns+=`<button class="btn blue" onclick="changeStatus(${i},'PICKED UP - Driver picked up')">📦 PICKED UP</button>`;
@@ -266,7 +253,6 @@ function renderOrders(){
     btns+=`<button class="btn black" onclick="callCustomer('${o.phone}')">📞 CALL CUSTOMER</button>`;
     btns+=`<button class="btn yellow" onclick="whatsappCustomer(${i})">💬 WHATSAPP CUSTOMER</button>`;
     if(o.status.includes("DELIVERED")) btns+=`<button class="btn grey" onclick="deleteOrder(${i})">🗑 DELETE</button>`;
-
     return `<div class="${cls}">
       <div style="display:flex;justify-content:space-between"><b>${o.code}</b>${badge}</div>
       <small>${o.time||""}</small><br>
@@ -282,10 +268,8 @@ function renderOrders(){
     </div>`;
   }).join('');
 }
-
 function changeStatus(idx, newStatus){
   orders[idx].status = newStatus;
-  // 🔥 ADDED ONLY: Update Firebase too so it stays in sync
   if(orders[idx]._fbKey){
     firebase.database().ref('orders/'+orders[idx]._fbKey+'/status').set(newStatus);
   }
@@ -305,18 +289,15 @@ function whatsappCustomer(i){
 }
 function deleteOrder(i){
   if(confirm("Delete this order?")){
-    // 🔥 ADDED ONLY: Delete from Firebase if it came from there
     if(orders[i]._fbKey){ firebase.database().ref('orders/'+orders[i]._fbKey).remove(); }
     orders.splice(i,1); saveOrders();
   }
 }
 function clearDone(){
-  // 🔥 ADDED ONLY: Also clear delivered from Firebase
   orders.forEach(function(o){ if(o.status.includes("DELIVERED") && o._fbKey){ firebase.database().ref('orders/'+o._fbKey).remove(); } });
   orders=orders.filter(o=>!o.status.includes("DELIVERED")); saveOrders(); alert("Delivered orders cleared");
 }
 function openWhatsApp(){ window.open("https://wa.me/","_blank"); }
-
 function findByCode(){
   const code=document.getElementById('codeInput').value.trim().toUpperCase();
   if(!code){ alert("Type order code, e.g. KR-4821"); return; }
@@ -331,7 +312,6 @@ function findByCode(){
     let addr=prompt("Delivery address?")||"";
     let itemsTxt=prompt("Items? e.g. KFC - Streetwise 2")||"";
     let newOrder={code,customer:cust,phone,address:addr,note:"Added via code",items:[{shop:"",name:itemsTxt,price:""}],status:"NEW - Sent to Driver",time:new Date().toLocaleString(),deliveryFee:"From R30",total:"To be confirmed"};
-    // 🔥 ADDED ONLY: Also push manual order to Firebase
     var ref = firebase.database().ref('orders').push(newOrder);
     newOrder._fbKey = ref.key;
     orders.unshift(newOrder);
@@ -339,12 +319,10 @@ function findByCode(){
     document.getElementById('codeResult').innerHTML=`<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px">Added ${code}. Scroll down to accept it.</div>`;
   }
 }
-
 window.onload=()=>{
   let phone=localStorage.getItem('kasi_driver_current');
   let drivers=getDrivers();
   if(phone && drivers[phone]) loginSuccess(drivers[phone]);
-  setInterval(()=>{ if(currentDriver) loadOrders(); }, 15000);
 };
 </script>
 </body>
