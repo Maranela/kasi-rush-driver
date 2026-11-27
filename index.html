@@ -3,104 +3,306 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kasi Rush DRIVER - For Riders Only</title>
+<title>Kasi Rush Driver</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#0A0F1C;color:#fff;padding:12px;padding-bottom:40px}
-.header{background:#0a9e4a;color:#fff;border-radius:18px;padding:20px;text-align:center}
-.header h1{font-size:32px}
-.header p{font-weight:bold;margin-top:4px}
-.card{background:#fff;color:#000;border-radius:16px;padding:16px;margin-bottom:12px}
-.card h2{font-size:20px;margin-bottom:10px}
-label{font-weight:bold;font-size:14px;display:block;margin-top:12px}
-input,select{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px;margin-top:5px;background:#f9f9f9}
-.btn{width:100%;background:#0a9e4a;color:#fff;border:none;padding:17px;border-radius:14px;font-size:18px;font-weight:900;margin-top:14px;cursor:pointer}
-.btn-yellow{background:#FFD500;color:#000}
-.btn-black{background:#000;color:#FFD500}
-.btn-red{background:#e11d48;color:#fff}
-.btn-white{background:#fff;color:#000;border:2px solid #000}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f0f0f;color:#fff}
+.topnav{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#000;border-bottom:3px solid #ffcc00}
+.topnav b{color:#ffcc00;font-size:18px}
+.topnav button{background:#ffcc00;border:none;padding:8px 12px;border-radius:20px;font-weight:800}
+.banner{background:#ffcc00;color:#000;text-align:center;padding:10px;font-weight:900;font-size:15px}
+.card{background:#fff;color:#111;margin:14px;border-radius:18px;padding:16px}
+h2{margin:0 0 6px}
+p.mut{color:#555;margin:0 0 12px}
+label{display:block;font-weight:800;margin:14px 0 6px}
+input,select{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px;outline:none}
+input:focus{border-color:#ffcc00}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px}
+.yellow{background:#ffcc00;color:#000}
+.black{background:#111;color:#fff}
+.green{background:#22c55e;color:#fff}
+.blue{background:#2563eb;color:#fff}
+.grey{background:#ddd;color:#333}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+.order{background:#f7f7f7;border:2px solid #eee;border-radius:14px;padding:13px;margin-bottom:12px}
+.order.new{border-color:#ffcc00;background:#fffbe6}
+.order.accepted{border-color:#2563eb;background:#eff6ff}
+.order.done{border-color:#22c55e;background:#f0fdf4}
+.small{font-size:13px;color:#666;text-align:center;margin-top:8px}
 .hidden{display:none}
-.center{text-align:center}
-.small{font-size:13px;color:#555}
-.profile-pic{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid #0a9e4a;display:block;margin:10px auto;background:#ddd}
-.order-box{background:#FFD500;color:#000;border-radius:16px;padding:16px;margin-bottom:12px;border:3px solid #000}
-.step{padding:12px;border-radius:12px;background:#f2f2f2;margin:8px 0;font-weight:bold}
-.step.done{background:#0a9e4a;color:#fff}
-.step.active{background:#FFD500;color:#000}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;padding:12px;border-radius:12px;border:none;font-weight:900}
-.tabs button.active{background:#0a9e4a;color:#fff}
-.tabs button.inactive{background:#ddd;color:#333}
-.badge{display:inline-block;background:#0a9e4a;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.badge-yellow{background:#FFD500;color:#000}
-.earn-box{background:#000;color:#fff;border-radius:16px;padding:16px;text-align:center;border:3px solid #0a9e4a}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:900;color:#fff}
+.badge-new{background:#f59e0b}
+.badge-acc{background:#2563eb}
+.badge-pick{background:#7c3aed}
+.badge-done{background:#22c55e}
+.stat{display:flex;gap:10px;margin-top:10px}
+.stat div{flex:1;background:#f7f7f7;border-radius:12px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block}
+.switch{display:flex;align-items:center;justify-content:space-between;background:#f7f7f7;padding:12px;border-radius:12px;margin-top:10px}
+.switch button{padding:10px 18px;border:none;border-radius:20px;font-weight:900}
+.on{background:#22c55e;color:#fff}
+.off{background:#ddd;color:#333}
 </style>
 </head>
 <body>
-<div class="header"><h1>🛵 KASI RUSH DRIVER</h1><p>FOR RIDERS ONLY - NOT FOR CUSTOMERS</p><p style="font-size:12px;margin-top:6px">Customers never see your phone number. They only see your Name + Photo.</p></div>
-<div id="authScreen">
-  <div class="card" style="margin-top:12px">
-    <h2>👋 Rider - Welcome</h2>
-    <div class="tabs"><button id="tabLogin" class="active" onclick="switchTab('login')">LOGIN</button><button id="tabReg" class="inactive" onclick="switchTab('register')">REGISTER AS RIDER</button></div>
-    <div id="loginForm">
-      <label>Your Phone (Private - Customers NEVER see this)</label><input id="logPhone" placeholder="e.g. 071 123 4567">
-      <label>Your Password</label><input id="logPass" type="password" placeholder="Your password">
-      <button class="btn" onclick="doLogin()">🔓 LOGIN AS RIDER</button>
-      <p class="small center" style="margin-top:8px">First time? Tap REGISTER AS RIDER above.</p>
+
+<div class="topnav">
+  <b>🛵 KASI RUSH DRIVER</b>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="banner">⚡ Driver App • Accept Orders • Earn • From R30 Delivery</div>
+
+<!-- ============ AUTH ============ -->
+<div id="authPage" class="card">
+  <h2>👋 Welcome Driver</h2>
+  <p class="mut">Create driver account once, then login every time. Details saved on your phone.</p>
+  <div class="row">
+    <button class="btn yellow" id="btnCreateTab" onclick="showTab('create')">CREATE ACCOUNT</button>
+    <button class="btn grey" id="btnLoginTab" onclick="showTab('login')">LOGIN</button>
+  </div>
+
+  <div id="createForm">
+    <label>Your Full Name</label>
+    <input id="regName" placeholder="Your Full Name" autocomplete="name">
+
+    <label>Your Phone Number</label>
+    <input id="regPhone" placeholder="Your Phone Number" inputmode="tel" autocomplete="tel">
+
+    <label>Your Area / Block</label>
+    <input id="regArea" placeholder="Your Area / Block">
+
+    <label>Your Bike / Car - e.g. Scooter / Bike / Car</label>
+    <input id="regVehicle" placeholder="Your Bike / Car">
+
+    <label>Create a Password</label>
+    <input id="regPass" type="password" placeholder="Create a Password">
+    <p class="small" style="text-align:left">Password can be letters + numbers. Example: Thabo123. Minimum 4 characters. You can use your name or number.</p>
+
+    <button class="btn yellow" onclick="createAccount()">✅ CREATE MY DRIVER ACCOUNT</button>
+    <p class="small">Already have account? Tap LOGIN above.</p>
+  </div>
+
+  <div id="loginForm" class="hidden">
+    <label>Your Phone Number</label>
+    <input id="loginPhone" placeholder="Your Phone Number" inputmode="tel">
+    <label>Your Password</label>
+    <input id="loginPass" type="password" placeholder="Your Password">
+    <button class="btn yellow" onclick="login()">🔓 LOGIN</button>
+  </div>
+  <p id="authMsg" style="color:red;font-weight:700;text-align:center"></p>
+</div>
+
+<!-- ============ MAIN ============ -->
+<div id="mainPage" class="hidden">
+  <div class="card">
+    <h2 id="welcomeName">Hello Driver 👋</h2>
+    <p class="mut" id="welcomeInfo"></p>
+    <div class="switch">
+      <span><b id="onlineText">You are OFFLINE</b><br><small>Go ONLINE to receive orders</small></span>
+      <button id="onlineBtn" class="off" onclick="toggleOnline()">GO ONLINE</button>
     </div>
-    <div id="regForm" class="hidden">
-      <label>Your Full Name - This is what customer will see</label><input id="regName" placeholder="e.g. Nhlanhla M.">
-      <label>Your Phone - PRIVATE, only Boss sees this</label><input id="regPhone" placeholder="e.g. 071 123 4567">
-      <label>Where Do You Live? (Block)</label><input id="regArea" placeholder="e.g. Ext 8a, Block L">
-      <label>What Do You Ride?</label><select id="regVehicle"><option>Scooter</option><option>Motorbike</option><option>Bicycle</option><option>Car</option><option>Walking</option></select>
-      <label>Your Scooter / Car Colour + Plate</label><input id="regPlate" placeholder="e.g. Black Scooter - ABC 123">
-      <label>YOUR PROFILE PHOTO - Customer will see this photo!</label><p class="small">Take a clear photo, smiling, no sunglasses. This makes customers feel SAFE.</p>
-      <input type="file" id="regPhoto" accept="image/*" onchange="previewPhoto(this)">
-      <img id="photoPreview" class="profile-pic" style="display:none">
-      <label>Create Password</label><input id="regPass" type="password" placeholder="e.g. 1234">
-      <button class="btn btn-yellow" onclick="doRegister()">📝 REGISTER - WAIT FOR BOSS APPROVAL</button>
-      <p class="small center">After you register, the Boss (Admin) must APPROVE you before you can get orders.</p>
+    <div class="stat">
+      <div><b id="statNew">0</b><small>New Orders</small></div>
+      <div><b id="statActive">0</b><small>Active</small></div>
+      <div><b id="statDone">0</b><small>Delivered</small></div>
     </div>
-    <p id="authMsg" class="center" style="font-weight:900;margin-top:10px"></p>
+    <button class="btn black" onclick="loadOrders()">🔄 REFRESH ORDERS</button>
+    <p class="small">Pull down / tap Refresh to see new orders from customers.</p>
+  </div>
+
+  <!-- ENTER ORDER CODE - FOR WHATSAPP ORDERS -->
+  <div class="card">
+    <h2>🔑 Got Order Code from WhatsApp?</h2>
+    <p class="mut">Customer sends you order on WhatsApp with code like KR-4821. Type it here to load it.</p>
+    <label>Order Code</label>
+    <input id="codeInput" placeholder="Order Code">
+    <button class="btn blue" onclick="findByCode()">🔍 FIND ORDER</button>
+    <div id="codeResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>📦 Orders</h2>
+    <p class="mut">New orders from Customer App appear here + from WhatsApp.</p>
+    <div id="orderList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📞 Quick Actions</h2>
+    <button class="btn green" onclick="openWhatsApp()">📱 OPEN WHATSAPP</button>
+    <button class="btn black" onclick="clearDone()">🧹 CLEAR DELIVERED ORDERS</button>
   </div>
 </div>
-<div id="waitingScreen" class="hidden">
-  <div class="card center"><h2>⏳ Waiting For Approval</h2><img id="waitPhoto" class="profile-pic"><p id="waitName" style="font-weight:900;font-size:20px">Rider</p><p class="small">Your profile has been sent to the Boss.</p><p style="margin:12px 0;font-weight:bold">Boss will check your photo + details.</p><p style="background:#FFF3CD;padding:12px;border-radius:12px">Status: <b style="color:#e11d48">⏳ PENDING - Not yet approved</b></p><button class="btn btn-white" onclick="checkApproval()">🔄 CHECK IF I AM APPROVED NOW</button><button class="btn btn-white" onclick="doLogout()">Logout</button></div>
-</div>
-<div id="mainApp" class="hidden">
-  <div class="card center"><img id="myPhoto" class="profile-pic"><h2 id="myName">Rider</h2><p><span class="badge">✅ VERIFIED BY KASI RUSH</span> <span class="badge badge-yellow" id="myVehicleBadge">Scooter</span></p><p class="small" id="myArea">Ext 8a</p><p style="margin-top:8px">This is what CUSTOMERS see: Your Name + Photo ONLY.<br><b style="color:#e11d48">Your phone number is HIDDEN from customers.</b></p></div>
-  <div class="card center"><h2>Are You Ready To Deliver?</h2><p id="onlineStatus" style="font-weight:900;font-size:20px;color:#0a9e4a">🟢 YOU ARE ONLINE</p><button class="btn btn-red" id="onlineBtn" onclick="toggleOnline()">GO OFFLINE - Stop Orders</button><p class="small">If OFFLINE, no new orders will come to you.</p></div>
-  <div class="earn-box"><p style="color:#0a9e4a;font-weight:900">💰 YOUR MONEY</p><p style="font-size:36px;font-weight:900;margin:6px 0" id="todayEarn">R0</p><p>Today • <span id="todayCount">0</span> deliveries</p><div style="display:flex;gap:8px;margin-top:12px"><div style="flex:1;background:#222;padding:10px;border-radius:12px"><b>Week</b><br><span id="weekEarn">R0</span></div><div style="flex:1;background:#222;padding:10px;border-radius:12px"><b>Month</b><br><span id="monthEarn">R0</span></div></div></div>
-  <div class="card" style="margin-top:12px"><h2>📦 Orders For You</h2><p class="small">When a customer orders, it will appear here.</p><button class="btn btn-yellow" onclick="simulateOrder()">🔔 TEST: Simulate a New Order (For Practice)</button></div>
-  <div id="orderArea"></div>
-  <div id="adminSection" class="hidden"><div class="card" style="border:3px solid #e11d48"><h2>👑 BOSS - ADMIN ONLY</h2><p class="small">Only you (the owner) can see this.</p><div id="pendingRiders"></div><button class="btn btn-white" onclick="showAllRiders()">See All Riders</button><div id="allRiders" style="margin-top:10px"></div></div></div>
-  <button class="btn btn-black" onclick="doLogout()">Logout</button>
-</div>
+
 <script>
+// ========================================================
+// ⚙️ SETTINGS
+// ========================================================
+// This key MUST be same as Customer App: kasi_driver_inbox
+const INBOX_KEY = 'kasi_driver_inbox';
+
+let currentDriver = null;
+let isOnline = false;
+let orders = [];
+
+// --- TABS ---
+function showTab(t){
+  document.getElementById('createForm').classList.toggle('hidden', t!=='create');
+  document.getElementById('loginForm').classList.toggle('hidden', t!=='login');
+  document.getElementById('btnCreateTab').className = t==='create' ? 'btn yellow' : 'btn grey';
+  document.getElementById('btnLoginTab').className = t==='login' ? 'btn yellow' : 'btn grey';
+}
 function getDrivers(){ return JSON.parse(localStorage.getItem('kasi_drivers')||'{}'); }
 function saveDrivers(d){ localStorage.setItem('kasi_drivers', JSON.stringify(d)); }
-function cleanPhone(p){ return p.replace(/\s/g,''); }
-function switchTab(w){ document.getElementById('loginForm').classList.toggle('hidden', w!=='login'); document.getElementById('regForm').classList.toggle('hidden', w!=='register'); document.getElementById('tabLogin').className = w==='login' ? 'active':'inactive'; document.getElementById('tabReg').className = w==='register' ? 'active':'inactive'; }
-let myPhotoData = "";
-function previewPhoto(input){ let file = input.files[0]; if(!file) return; let reader = new FileReader(); reader.onload = function(e){ myPhotoData = e.target.result; document.getElementById('photoPreview').src = myPhotoData; document.getElementById('photoPreview').style.display='block'; }; reader.readAsDataURL(file); }
-function doRegister(){ let name=document.getElementById('regName').value.trim(); let phone=cleanPhone(document.getElementById('regPhone').value.trim()); let area=document.getElementById('regArea').value.trim(); let vehicle=document.getElementById('regVehicle').value; let plate=document.getElementById('regPlate').value.trim(); let pass=document.getElementById('regPass').value.trim(); if(!name||!phone||!pass){ document.getElementById('authMsg').innerText='Please fill Name, Phone and Password'; return; } if(!myPhotoData){ if(!confirm('You have no photo. Customers feel safer with a photo. Continue without photo?')) return; } let drivers=getDrivers(); let isFirst=Object.keys(drivers).length===0; drivers[phone]={name:name,phone:phone,area:area,vehicle:vehicle,plate:plate,photo:myPhotoData,pass:pass,approved:isFirst,isBoss:isFirst}; saveDrivers(drivers); localStorage.setItem('kasi_driver_logged_in',phone); if(isFirst){ alert('You are the FIRST driver = You are the BOSS! You are auto-approved.'); showMain(drivers[phone]); } else { showWaiting(drivers[phone]); } }
-function doLogin(){ let phone=cleanPhone(document.getElementById('logPhone').value.trim()); let pass=document.getElementById('logPass').value.trim(); let drivers=getDrivers(); let d=drivers[phone]; if(!d){ document.getElementById('authMsg').innerText='No rider found. Please REGISTER first.'; return; } if(d.pass!==pass){ document.getElementById('authMsg').innerText='Wrong password.'; return; } localStorage.setItem('kasi_driver_logged_in',phone); if(!d.approved) showWaiting(d); else showMain(d); }
-function showWaiting(d){ document.getElementById('authScreen').classList.add('hidden'); document.getElementById('mainApp').classList.add('hidden'); document.getElementById('waitingScreen').classList.remove('hidden'); document.getElementById('waitName').innerText=d.name; if(d.photo) document.getElementById('waitPhoto').src=d.photo; }
-function checkApproval(){ let phone=localStorage.getItem('kasi_driver_logged_in'); let d=getDrivers()[phone]; if(d&&d.approved){ alert('✅ You are APPROVED! Welcome!'); showMain(d); } else alert('⏳ Still waiting. Boss has not approved you yet.'); }
-function showMain(d){ document.getElementById('authScreen').classList.add('hidden'); document.getElementById('waitingScreen').classList.add('hidden'); document.getElementById('mainApp').classList.remove('hidden'); document.getElementById('myName').innerText=d.name; document.getElementById('myArea').innerText=d.area+' • '+d.plate; document.getElementById('myVehicleBadge').innerText=d.vehicle; if(d.photo) document.getElementById('myPhoto').src=d.photo; if(d.isBoss) document.getElementById('adminSection').classList.remove('hidden'); loadEarnings(); loadPendingRiders(); }
-function doLogout(){ localStorage.removeItem('kasi_driver_logged_in'); location.reload(); }
-window.onload=function(){ let phone=localStorage.getItem('kasi_driver_logged_in'); if(phone){ let d=getDrivers()[phone]; if(d){ if(!d.approved) showWaiting(d); else showMain(d); } } };
-let isOnline=true;
-function toggleOnline(){ isOnline=!isOnline; document.getElementById('onlineStatus').innerText=isOnline?'🟢 YOU ARE ONLINE':'🔴 YOU ARE OFFLINE'; document.getElementById('onlineStatus').style.color=isOnline?'#0a9e4a':'#e11d48'; document.getElementById('onlineBtn').innerText=isOnline?'GO OFFLINE - Stop Orders':'GO ONLINE - Start Earning'; document.getElementById('onlineBtn').className=isOnline?'btn btn-red':'btn'; }
-let earnings=parseInt(localStorage.getItem('kasi_driver_earn')||'0'); let count=parseInt(localStorage.getItem('kasi_driver_count')||'0');
-function loadEarnings(){ document.getElementById('todayEarn').innerText='R'+earnings; document.getElementById('todayCount').innerText=count; document.getElementById('weekEarn').innerText='R'+earnings; document.getElementById('monthEarn').innerText='R'+earnings; }
-function simulateOrder(){ if(!isOnline){ alert('You are OFFLINE. Go ONLINE first.'); return; } let code=String(Math.floor(1000+Math.random()*9000)); window._currentCode=code; document.getElementById('orderArea').innerHTML=`<div class="order-box"><h2>🔔 NEW ORDER! - Just Now</h2><p><b>Customer: Thabo</b> - Ext 8a, Block L, House 123</p><p style="margin:8px 0">Wants:<br>1x Super Sun Maize Meal 10kg - R145<br>1x Full Kota - R45</p><p>Items: R190 • Delivery Fee: <b>R30 (YOU GET THIS)</b> • TOTAL: R220</p><p>Pickup From: Soshanguve Super Store - 1.2km away</p><p style="margin-top:8px">Customer will show code: <b style="font-size:22px">${code}</b></p><button class="btn" onclick="acceptOrder()">✅ ACCEPT - R30 FOR YOU</button><button class="btn btn-white" onclick="document.getElementById('orderArea').innerHTML=''">❌ DECLINE</button></div>`; document.getElementById('orderArea').scrollIntoView({behavior:'smooth'}); }
-function acceptOrder(){ document.getElementById('orderArea').innerHTML=`<div class="card"><h2>🛵 Delivering - Follow Steps</h2><div class="step active" id="s1">1. GO TO SHOP - Soshanguve Super Store <br><button class="btn btn-yellow" onclick="doStep(1)">📍 I'M AT THE SHOP</button></div><div class="step" id="s2">2. BUY ITEMS - Super Sun 10kg + Full Kota <br><button class="btn btn-yellow" onclick="doStep(2)">🛒 I BOUGHT EVERYTHING</button></div><div class="step" id="s3">3. GO TO CUSTOMER - Ext 8a, Block L, House 123 <br><button class="btn btn-yellow" onclick="doStep(3)">🏠 I'M AT CUSTOMER'S GATE</button></div><div class="step" id="s4">4. HANDOVER - Ask customer for code <br><input id="enterCode" inputmode="numeric" placeholder="Enter 4-digit code customer shows you"><br><button class="btn" onclick="confirmCode()">✅ CONFIRM HANDOVER</button><p id="codeRes" style="font-weight:900;margin-top:8px"></p></div></div>`; }
-function doStep(n){ document.getElementById('s'+n).classList.remove('active'); document.getElementById('s'+n).classList.add('done'); if(n<4) document.getElementById('s'+(n+1)).classList.add('active'); }
-function confirmCode(){ let entered=document.getElementById('enterCode').value.trim(); if(entered===window._currentCode){ earnings+=30; count+=1; localStorage.setItem('kasi_driver_earn',earnings); localStorage.setItem('kasi_driver_count',count); loadEarnings(); document.getElementById('codeRes').style.color='green'; document.getElementById('codeRes').innerText='✅ CORRECT! Delivery Complete! +R30 added!'; alert('✅ DELIVERY COMPLETE! +R30 earned!'); setTimeout(()=>{ document.getElementById('orderArea').innerHTML='<div class="card center"><h2>✅ Done! Waiting for next order...</h2></div>'; },1500); } else { document.getElementById('codeRes').style.color='red'; document.getElementById('codeRes').innerText='❌ WRONG CODE! DO NOT HAND OVER!'; alert('❌ WRONG CODE!'); } }
-function loadPendingRiders(){ let drivers=getDrivers(); let pending=Object.values(drivers).filter(d=>!d.approved); let html='<h3>Pending Riders ('+pending.length+')</h3>'; if(pending.length===0) html+='<p class="small">No pending riders.</p>'; pending.forEach(d=>{ html+='<div style="background:#f2f2f2;padding:12px;border-radius:12px;margin:8px 0"><img src="'+(d.photo||'')+'" style="width:70px;height:70px;border-radius:50%;object-fit:cover"><br><b>'+d.name+'</b><br>Area: '+d.area+'<br>Vehicle: '+d.vehicle+' - '+d.plate+'<br>Phone (Boss only): '+d.phone+'<br><button class="btn" onclick="approveRider(\''+d.phone+'\')">✅ APPROVE THIS RIDER</button></div>'; }); document.getElementById('pendingRiders').innerHTML=html; }
-function approveRider(phone){ let drivers=getDrivers(); drivers[phone].approved=true; saveDrivers(drivers); alert('✅ Rider approved!'); loadPendingRiders(); }
-function showAllRiders(){ let drivers=getDrivers(); let html=''; Object.values(drivers).forEach(d=>{ html+='<div style="background:#f2f2f2;padding:10px;border-radius:10px;margin:6px 0"><b>'+d.name+'</b> - '+d.vehicle+' - '+(d.approved?'✅ Approved':'⏳ Pending')+' - Phone (Boss only): '+d.phone+'</div>'; }); document.getElementById('allRiders').innerHTML=html; }
+function showMsg(m){ document.getElementById('authMsg').innerText=m; }
+
+// --- CREATE / LOGIN - SAME PASSWORD RULE AS CUSTOMER: letters + numbers, min 4 ---
+function createAccount(){
+  const name=document.getElementById('regName').value.trim();
+  const phone=document.getElementById('regPhone').value.trim().replace(/\s/g,'');
+  const area=document.getElementById('regArea').value.trim();
+  const vehicle=document.getElementById('regVehicle').value.trim();
+  const pass=document.getElementById('regPass').value;
+  if(!name||!phone||!area){ showMsg("Please fill Name, Phone and Area"); return; }
+  if(!pass||pass.length<4){ showMsg("Password must be at least 4 characters. You can use letters + numbers, e.g. Thabo123"); return; }
+  if(!/^[A-Za-z0-9@#_.\-!]+$/.test(pass)){ showMsg("Password can use letters, numbers and @ # _ . - !"); return; }
+  let drivers=getDrivers();
+  drivers[phone]={name,phone,area,vehicle,pass};
+  saveDrivers(drivers);
+  localStorage.setItem('kasi_driver_current',phone);
+  loginSuccess(drivers[phone]);
+}
+function login(){
+  const phone=document.getElementById('loginPhone').value.trim().replace(/\s/g,'');
+  const pass=document.getElementById('loginPass').value;
+  let drivers=getDrivers();
+  if(!drivers[phone]){ showMsg("No account for this number. Tap CREATE ACCOUNT."); return; }
+  if(drivers[phone].pass!==pass){ showMsg("Wrong password."); return; }
+  localStorage.setItem('kasi_driver_current',phone);
+  loginSuccess(drivers[phone]);
+}
+function loginSuccess(d){
+  currentDriver=d;
+  document.getElementById('authPage').classList.add('hidden');
+  document.getElementById('mainPage').classList.remove('hidden');
+  document.getElementById('welcomeName').innerText="Hello, "+d.name+" 👋";
+  document.getElementById('welcomeInfo').innerText=d.phone+" • "+d.area+" • "+(d.vehicle||"");
+  loadOrders();
+}
+function logout(){ localStorage.removeItem('kasi_driver_current'); location.reload(); }
+function toggleOnline(){
+  isOnline=!isOnline;
+  document.getElementById('onlineText').innerText=isOnline?"You are ONLINE ✅":"You are OFFLINE";
+  document.getElementById('onlineBtn').innerText=isOnline?"GO OFFLINE":"GO ONLINE";
+  document.getElementById('onlineBtn').className=isOnline?"on":"off";
+  if(isOnline) loadOrders();
+}
+
+// --- ORDERS - LINKED TO CUSTOMER APP ---
+function loadOrders(){
+  orders = JSON.parse(localStorage.getItem(INBOX_KEY)||'[]');
+  // Also merge any manual orders added via code
+  renderOrders();
+}
+function saveOrders(){
+  localStorage.setItem(INBOX_KEY, JSON.stringify(orders));
+  renderOrders();
+}
+function renderOrders(){
+  const el=document.getElementById('orderList');
+  let newC=orders.filter(o=>o.status.includes("NEW")).length;
+  let actC=orders.filter(o=>o.status.includes("ACCEPTED")||o.status.includes("PICKED")).length;
+  let doneC=orders.filter(o=>o.status.includes("DELIVERED")).length;
+  document.getElementById('statNew').innerText=newC;
+  document.getElementById('statActive').innerText=actC;
+  document.getElementById('statDone').innerText=doneC;
+
+  if(orders.length===0){
+    el.innerHTML="<p class='mut'>No orders yet.<br>1. Ask customer to place order in Customer App<br>2. Or ask them to send you Order Code on WhatsApp and type it above.</p>";
+    return;
+  }
+  // Show newest first
+  el.innerHTML=orders.map((o,i)=>{
+    let cls="order"; let badge='<span class="badge badge-new">NEW</span>';
+    if(o.status.includes("ACCEPTED")){ cls+=" accepted"; badge='<span class="badge badge-acc">ACCEPTED</span>'; }
+    if(o.status.includes("PICKED")){ cls+=" accepted"; badge='<span class="badge badge-pick">PICKED UP</span>'; }
+    if(o.status.includes("DELIVERED")){ cls+=" done"; badge='<span class="badge badge-done">DELIVERED</span>'; }
+
+    let btns="";
+    if(o.status.includes("NEW")) btns+=`<button class="btn green" onclick="changeStatus(${i},'ACCEPTED - Driver is coming')">✅ ACCEPT ORDER</button>`;
+    if(o.status.includes("ACCEPTED")) btns+=`<button class="btn blue" onclick="changeStatus(${i},'PICKED UP - Driver picked up')">📦 PICKED UP</button>`;
+    if(o.status.includes("PICKED")) btns+=`<button class="btn green" onclick="changeStatus(${i},'DELIVERED ✅')">🏁 DELIVERED</button>`;
+    btns+=`<button class="btn black" onclick="callCustomer('${o.phone}')">📞 CALL CUSTOMER</button>`;
+    btns+=`<button class="btn yellow" onclick="whatsappCustomer(${i})">💬 WHATSAPP CUSTOMER</button>`;
+    if(o.status.includes("DELIVERED")) btns+=`<button class="btn grey" onclick="deleteOrder(${i})">🗑 DELETE</button>`;
+
+    return `<div class="${cls}">
+      <div style="display:flex;justify-content:space-between"><b>${o.code}</b>${badge}</div>
+      <small>${o.time||""}</small><br>
+      <b>Customer:</b> ${o.customer}<br>
+      <b>Phone:</b> ${o.phone}<br>
+      <b>Address:</b> ${o.address}<br>
+      <b>Note:</b> ${o.note||"None"}<br><br>
+      <b>Items:</b><br>${(o.items||[]).map(it=>`• ${it.shop||""} - ${it.name} ${it.price? "(R"+it.price+")" : "(Price to be confirmed)"}`).join("<br>")}<br><br>
+      <b>Delivery:</b> ${o.deliveryFee||"From R30"}<br>
+      <b>Total:</b> ${o.total||"To be confirmed"}<br>
+      <b>Status:</b> ${o.status}
+      ${btns}
+    </div>`;
+  }).join('');
+}
+
+function changeStatus(idx, newStatus){
+  orders[idx].status = newStatus;
+  saveOrders();
+  // Also tell customer on WhatsApp
+  let o=orders[idx];
+  let msg=`🛵 KASI RUSH UPDATE ${o.code}\nStatus: ${newStatus}\nDriver: ${currentDriver.name}\nDriver Phone: ${currentDriver.phone}`;
+  let link=`https://wa.me/${o.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
+  if(confirm("Status changed to: "+newStatus+"\nSend WhatsApp update to customer?")){
+    window.open(link,'_blank');
+  }
+}
+function callCustomer(phone){ window.location.href="tel:"+phone; }
+function whatsappCustomer(i){
+  let o=orders[i];
+  let msg=`Hi ${o.customer}, this is ${currentDriver.name} from Kasi Rush Driver. About your order ${o.code} - ${o.status}.`;
+  window.open(`https://wa.me/${o.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function deleteOrder(i){ if(confirm("Delete this order?")){ orders.splice(i,1); saveOrders(); } }
+function clearDone(){ orders=orders.filter(o=>!o.status.includes("DELIVERED")); saveOrders(); alert("Delivered orders cleared"); }
+function openWhatsApp(){ window.open("https://wa.me/","_blank"); }
+
+// Find by code - when customer sends code on WhatsApp
+function findByCode(){
+  const code=document.getElementById('codeInput').value.trim().toUpperCase();
+  if(!code){ alert("Type order code, e.g. KR-4821"); return; }
+  let found=orders.find(o=>o.code===code);
+  if(found){
+    document.getElementById('codeResult').innerHTML=`<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px"><b>Found ${found.code}</b><br>${found.customer} - ${found.address}<br>Status: ${found.status}<br>Scroll down to Orders to accept it.</div>`;
+    return;
+  }
+  // If not in inbox, create a placeholder so driver can still work - customer will confirm details on WhatsApp
+  if(confirm("Order "+code+" not found in this phone inbox. Add it manually? You can fill details from WhatsApp.")){
+    let cust=prompt("Customer name from WhatsApp?")||"Customer";
+    let phone=prompt("Customer phone?")||"";
+    let addr=prompt("Delivery address?")||"";
+    let itemsTxt=prompt("Items? e.g. KFC - Streetwise 2")||"";
+    let newOrder={code,customer:cust,phone,address:addr,note:"Added via code",items:[{shop:"",name:itemsTxt,price:""}],status:"NEW - Sent to Driver",time:new Date().toLocaleString(),deliveryFee:"From R30",total:"To be confirmed"};
+    orders.unshift(newOrder);
+    saveOrders();
+    document.getElementById('codeResult').innerHTML=`<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px">Added ${code}. Scroll down to accept it.</div>`;
+  }
+}
+
+// Auto-login
+window.onload=()=>{
+  let phone=localStorage.getItem('kasi_driver_current');
+  let drivers=getDrivers();
+  if(phone && drivers[phone]) loginSuccess(drivers[phone]);
+  // Auto-refresh every 15 seconds so new orders pop up
+  setInterval(()=>{ if(currentDriver) loadOrders(); }, 15000);
+};
 </script>
 </body>
-  </html>
+</html>
