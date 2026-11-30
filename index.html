@@ -7,115 +7,629 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0f0f0f;color:#fff}
-.topnav{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#000;border-bottom:3px solid #ffcc00}
-.topnav b{color:#ffcc00;font-size:18px}
-.topnav button{background:#ffcc00;border:none;padding:8px 12px;border-radius:20px;font-weight:800}
-.banner{background:#ffcc00;color:#000;text-align:center;padding:10px;font-weight:900;font-size:15px}
-.card{background:#fff;color:#111;margin:14px;border-radius:18px;padding:16px}
-h2{margin:0 0 6px}
-p.mut{color:#555;margin:0 0 12px}
-label{display:block;font-weight:800;margin:14px 0 6px}
-input,select{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px;outline:none}
-input:focus{border-color:#ffcc00}
-.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px}
-.yellow{background:#ffcc00;color:#000}
-.black{background:#111;color:#fff}
-.green{background:#22c55e;color:#fff}
-.blue{background:#2563eb;color:#fff}
-.grey{background:#ddd;color:#333}
-.row{display:flex;gap:10px}
-.row .btn{flex:1}
-.order{background:#f7f7f7;border:2px solid #eee;border-radius:14px;padding:13px;margin-bottom:12px}
-.order.new{border-color:#ffcc00;background:#fffbe6}
-.order.accepted{border-color:#2563eb;background:#eff6ff}
-.order.done{border-color:#22c55e;background:#f0fdf4}
-.small{font-size:13px;color:#666;text-align:center;margin-top:8px}
-.hidden{display:none}
-.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:900;color:#fff}
-.badge-new{background:#f59e0b}
-.badge-acc{background:#2563eb}
-.badge-pick{background:#7c3aed}
-.badge-done{background:#22c55e}
-.stat{display:flex;gap:10px;margin-top:10px}
-.stat div{flex:1;background:#f7f7f7;border-radius:12px;padding:12px;text-align:center}
-.stat b{font-size:22px;display:block}
-.switch{display:flex;align-items:center;justify-content:space-between;background:#f7f7f7;padding:12px;border-radius:12px;margin-top:10px}
-.switch button{padding:10px 18px;border:none;border-radius:20px;font-weight:900}
-.on{background:#22c55e;color:#fff}
-.off{background:#ddd;color:#333}
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+body {
+  margin: 0;
+  background: #0f0f0f;
+  color: #fff;
+}
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: #000;
+  border-bottom: 3px solid #ffcc00;
+}
+.topnav b {
+  color: #ffcc00;
+  font-size: 18px;
+}
+.topnav button {
+  background: #ffcc00;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-weight: 800;
+}
+.banner {
+  background: #ffcc00;
+  color: #000;
+  text-align: center;
+  padding: 10px;
+  font-weight: 900;
+  font-size: 15px;
+}
+.card {
+  background: #fff;
+  color: #111;
+  margin: 14px;
+  border-radius: 18px;
+  padding: 16px;
+}
+h2 {
+  margin: 0 0 6px;
+}
+p.mut {
+  color: #555;
+  margin: 0 0 12px;
+}
+label {
+  display: block;
+  font-weight: 800;
+  margin: 14px 0 6px;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  font-size: 16px;
+  outline: none;
+}
+input:focus {
+  border-color: #ffcc00;
+}
+.btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.yellow {
+  background: #ffcc00;
+  color: #000;
+}
+.black {
+  background: #111;
+  color: #fff;
+}
+.green {
+  background: #22c55e;
+  color: #fff;
+}
+.blue {
+  background: #2563eb;
+  color: #fff;
+}
+.grey {
+  background: #ddd;
+  color: #333;
+}
+.red {
+  background: #ff4444;
+  color: #fff;
+}
+.purple {
+  background: #6a5cff;
+  color: #fff;
+}
+.row {
+  display: flex;
+  gap: 10px;
+}
+.row .btn {
+  flex: 1;
+}
+.order {
+  background: #f7f7f7;
+  border: 2px solid #eee;
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 12px;
+}
+.order.new {
+  border-color: #ffcc00;
+  background: #fffbe6;
+}
+.order.accepted {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.order.done {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+.small {
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+  margin-top: 8px;
+}
+.hidden {
+  display: none;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+}
+.badge-new {
+  background: #f59e0b;
+}
+.badge-acc {
+  background: #2563eb;
+}
+.badge-pick {
+  background: #7c3aed;
+}
+.badge-done {
+  background: #22c55e;
+}
+.badge-wait {
+  background: #f59e0b;
+}
+.badge-confirm {
+  background: #22c55e;
+}
+.stat {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.stat div {
+  flex: 1;
+  background: #f7f7f7;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat b {
+  font-size: 22px;
+  display: block;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f7f7f7;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+.switch button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 20px;
+  font-weight: 900;
+}
+.on {
+  background: #22c55e;
+  color: #fff;
+}
+.off {
+  background: #ddd;
+  color: #333;
+}
+.chatBox {
+  background: #fff;
+  border: 2px solid #6a5cff;
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 10px;
+}
+.chatMsg {
+  background: #f1f1ff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.chatMsg b {
+  color: #6a5cff;
+}
+.confirmBox {
+  background: #fff3b0;
+  border: 2px solid #ffcc00;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 10px;
+  text-align: center;
+}
 </style>
 </head>
 <body>
-<div class="topnav"><b>🛵 KASI RUSH DRIVER</b><button onclick="logout()">Logout</button></div>
-<div class="banner">⚡ Driver App • Accept Orders • Earn • From R30 Delivery</div>
+
+<div class="topnav">
+  <b>🛵 KASI RUSH DRIVER</b>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="banner">
+  ⚡ Driver App • Accept Orders • Earn • From R30 Delivery
+</div>
+
 <div id="authPage" class="card">
   <h2>👋 Welcome Driver</h2>
   <p class="mut">Create driver account once, then login every time. Details saved on your phone.</p>
-  <div class="row"><button class="btn yellow" id="btnCreateTab" onclick="showTab('create')">CREATE ACCOUNT</button><button class="btn grey" id="btnLoginTab" onclick="showTab('login')">LOGIN</button></div>
+  <div class="row">
+    <button class="btn yellow" id="btnCreateTab" onclick="showTab('create')">CREATE ACCOUNT</button>
+    <button class="btn grey" id="btnLoginTab" onclick="showTab('login')">LOGIN</button>
+  </div>
   <div id="createForm">
-    <label>Your Full Name</label><input id="regName" placeholder="Your Full Name" autocomplete="name">
-    <label>Your Phone Number</label><input id="regPhone" placeholder="Your Phone Number" inputmode="tel" autocomplete="tel">
-    <label>Your Area / Block</label><input id="regArea" placeholder="Your Area / Block">
-    <label>Your Bike / Car - e.g. Scooter / Bike / Car</label><input id="regVehicle" placeholder="Your Bike / Car">
-    <label>Create a Password</label><input id="regPass" type="password" placeholder="Create a Password">
+    <label>Your Full Name</label>
+    <input id="regName" placeholder="Your Full Name" autocomplete="name">
+    <label>Your Phone Number</label>
+    <input id="regPhone" placeholder="Your Phone Number" inputmode="tel" autocomplete="tel">
+    <label>Your Area / Block</label>
+    <input id="regArea" placeholder="Your Area / Block">
+    <label>Your Bike / Car - e.g. Scooter / Bike / Car</label>
+    <input id="regVehicle" placeholder="Your Bike / Car">
+    <label>Create a Password</label>
+    <input id="regPass" type="password" placeholder="Create a Password">
     <p class="small" style="text-align:left">Password can be letters + numbers. Example: Thabo123. Minimum 4 characters. You can use your name or number.</p>
-    <button class="btn yellow" onclick="createAccount()">✅ CREATE MY DRIVER ACCOUNT</button><p class="small">Already have account? Tap LOGIN above.</p>
+    <button class="btn yellow" onclick="createAccount()">✅ CREATE MY DRIVER ACCOUNT</button>
+    <p class="small">Already have account? Tap LOGIN above.</p>
   </div>
   <div id="loginForm" class="hidden">
-    <label>Your Phone Number</label><input id="loginPhone" placeholder="Your Phone Number" inputmode="tel">
-    <label>Your Password</label><input id="loginPass" type="password" placeholder="Your Password">
+    <label>Your Phone Number</label>
+    <input id="loginPhone" placeholder="Your Phone Number" inputmode="tel">
+    <label>Your Password</label>
+    <input id="loginPass" type="password" placeholder="Your Password">
     <button class="btn yellow" onclick="login()">🔓 LOGIN</button>
-  </div><p id="authMsg" style="color:red;font-weight:700;text-align:center"></p>
+  </div>
+  <p id="authMsg" style="color:red;font-weight:700;text-align:center"></p>
 </div>
+
 <div id="mainPage" class="hidden">
   <div class="card">
-    <h2 id="welcomeName">Hello Driver 👋</h2><p class="mut" id="welcomeInfo"></p>
-    <div class="switch"><span><b id="onlineText">You are OFFLINE</b><br><small>Go ONLINE to receive orders</small></span><button id="onlineBtn" class="off" onclick="toggleOnline()">GO ONLINE</button></div>
-    <div class="stat"><div><b id="statNew">0</b><small>New Orders</small></div><div><b id="statActive">0</b><small>Active</small></div><div><b id="statDone">0</b><small>Delivered</small></div></div>
-    <button class="btn black" onclick="loadOrders()">🔄 REFRESH ORDERS</button><p class="small">Pull down / tap Refresh to see new orders from customers.</p>
+    <h2 id="welcomeName">Hello Driver 👋</h2>
+    <p class="mut" id="welcomeInfo"></p>
+    <div class="switch">
+      <span><b id="onlineText">You are OFFLINE</b><br><small>Go ONLINE to receive orders</small></span>
+      <button id="onlineBtn" class="off" onclick="toggleOnline()">GO ONLINE</button>
+    </div>
+    <div class="stat">
+      <div><b id="statNew">0</b><small>New Orders</small></div>
+      <div><b id="statActive">0</b><small>Active</small></div>
+      <div><b id="statDone">0</b><small>Delivered</small></div>
+    </div>
+    <button class="btn black" onclick="loadOrders()">🔄 REFRESH ORDERS</button>
+    <p class="small">Pull down / tap Refresh to see new orders from customers.</p>
   </div>
-  <div class="card"><h2>🔑 Got Order Code from WhatsApp?</h2><p class="mut">Customer sends you order on WhatsApp with code like KR-4821. Type it here to load it.</p><label>Order Code</label><input id="codeInput" placeholder="Order Code"><button class="btn blue" onclick="findByCode()">🔍 FIND ORDER</button><div id="codeResult"></div></div>
-  <div class="card"><h2>📦 Orders</h2><p class="mut">New orders from Customer App appear here + from WhatsApp.</p><div id="orderList"></div></div>
-  <div class="card"><h2>📞 Quick Actions</h2><button class="btn green" onclick="openWhatsApp()">📱 OPEN WHATSAPP</button><button class="btn black" onclick="clearDone()">🧹 CLEAR DELIVERED ORDERS</button></div>
+
+  <div class="card">
+    <h2>🔑 Got Order Code from 【entity-WhatsApp¦canonical_name=WhatsApp】?</h2>
+    <p class="mut">Customer sends you order on 【entity-WhatsApp¦canonical_name=WhatsApp】 with code like KR-4821. Type it here to load it.</p>
+    <label>Order Code</label>
+    <input id="codeInput" placeholder="Order Code">
+    <button class="btn blue" onclick="findByCode()">🔍 FIND ORDER</button>
+    <div id="codeResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>📦 Orders</h2>
+    <p class="mut">New orders from Customer App appear here + from 【entity-WhatsApp¦canonical_name=WhatsApp】. Chat + Call + Confirm inside each order. Do NOT buy until customer says YES.</p>
+    <div id="orderList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📞 Quick Actions</h2>
+    <button class="btn green" onclick="openWhatsApp()">📱 OPEN 【entity-WHATSAPP¦canonical_name=WhatsApp】</button>
+    <button class="btn black" onclick="clearDone()">🧹 CLEAR DELIVERED ORDERS</button>
+  </div>
 </div>
+
 <script>
-var firebaseConfig = { apiKey: "AIzaSyDVtAiDQa9QcuSCL2zj3LRiHf_1OdoUPrI", authDomain: "kasi-rush-be605.firebaseapp.com", databaseURL: "https://kasi-rush-be605-default-rtdb.firebaseio.com", projectId: "kasi-rush-be605", storageBucket: "kasi-rush-be605.firebasestorage.app", messagingSenderId: "625840827179", appId: "1:625840827179:web:a44da46fd9153355cbf36e" };
+var firebaseConfig = {
+  apiKey: "AIzaSyDVtAiDQa9QcuSCL2zj3LRiHf_1OdoUPrI",
+  authDomain: "kasi-rush-be605.firebaseapp.com",
+  databaseURL: "https://kasi-rush-be605-default-rtdb.firebaseio.com",
+  projectId: "kasi-rush-be605",
+  storageBucket: "kasi-rush-be605.firebasestorage.app",
+  messagingSenderId: "625840827179",
+  appId: "1:625840827179:web:a44da46fd9153355cbf36e"
+};
 firebase.initializeApp(firebaseConfig);
+
 let firebaseListening = false;
 const INBOX_KEY = 'kasi_driver_inbox';
 let currentDriver = null;
 let isOnline = localStorage.getItem('kasi_driver_online') === '1';
 let orders = [];
-function waNumber(phone){ let p=(phone||"").replace(/\D/g,''); if(p.startsWith('0')) p='27'+p.slice(1); if(p.length===9) p='27'+p; return p; }
-function showTab(t){ document.getElementById('createForm').classList.toggle('hidden', t!=='create'); document.getElementById('loginForm').classList.toggle('hidden', t!=='login'); document.getElementById('btnCreateTab').className = t==='create' ? 'btn yellow' : 'btn grey'; document.getElementById('btnLoginTab').className = t==='login' ? 'btn yellow' : 'btn grey'; }
-function getDrivers(){ return JSON.parse(localStorage.getItem('kasi_drivers')||'{}'); }
-function saveDrivers(d){ localStorage.setItem('kasi_drivers', JSON.stringify(d)); }
-function showMsg(m){ document.getElementById('authMsg').innerText=m; }
-function createAccount(){ const name=document.getElementById('regName').value.trim(); const phone=document.getElementById('regPhone').value.trim().replace(/\s/g,''); const area=document.getElementById('regArea').value.trim(); const vehicle=document.getElementById('regVehicle').value.trim(); const pass=document.getElementById('regPass').value; if(!name||!phone||!area){ showMsg("Please fill Name, Phone and Area"); return; } if(!pass||pass.length<4){ showMsg("Password must be at least 4 characters. You can use letters + numbers, e.g. Thabo123"); return; } if(!/^[A-Za-z0-9@#_.\-!]+$/.test(pass)){ showMsg("Password can use letters, numbers and @ # _ . - !"); return; } let drivers=getDrivers(); drivers[phone]={name,phone,area,vehicle,pass}; saveDrivers(drivers); localStorage.setItem('kasi_driver_current',phone); loginSuccess(drivers[phone]); }
-function login(){ const phone=document.getElementById('loginPhone').value.trim().replace(/\s/g,''); const pass=document.getElementById('loginPass').value; let drivers=getDrivers(); if(!drivers[phone]){ showMsg("No account for this number. Tap CREATE ACCOUNT."); return; } if(drivers[phone].pass!==pass){ showMsg("Wrong password."); return; } localStorage.setItem('kasi_driver_current',phone); loginSuccess(drivers[phone]); }
-function loginSuccess(d){ currentDriver=d; document.getElementById('authPage').classList.add('hidden'); document.getElementById('mainPage').classList.remove('hidden'); document.getElementById('welcomeName').innerText="Hello, "+d.name+" 👋"; document.getElementById('welcomeInfo').innerText=d.phone+" • "+d.area+" • "+(d.vehicle||""); updateOnlineUI(); loadOrders(); }
-function logout(){ localStorage.removeItem('kasi_driver_current'); location.reload(); }
-function updateOnlineUI(){ document.getElementById('onlineText').innerText=isOnline?"You are ONLINE ✅":"You are OFFLINE"; document.getElementById('onlineBtn').innerText=isOnline?"GO OFFLINE":"GO ONLINE"; document.getElementById('onlineBtn').className=isOnline?"on":"off"; }
-function toggleOnline(){ isOnline=!isOnline; localStorage.setItem('kasi_driver_online', isOnline ? '1' : '0'); updateOnlineUI(); if(isOnline) loadOrders(); }
-function loadOrders(){ if(firebaseListening){ renderOrders(); return; } firebaseListening = true; firebase.database().ref('orders').on('value', function(snap){ var data = snap.val() || {}; var fbOrders = Object.keys(data).map(function(k){ var o = data[k]; o._fbKey = k; return o; }).reverse(); var localOrders = JSON.parse(localStorage.getItem(INBOX_KEY)||'[]'); var codes = {}; fbOrders.forEach(function(o){ codes[o.code]=true; }); var onlyLocal = localOrders.filter(function(o){ return !codes[o.code]; }); orders = fbOrders.concat(onlyLocal); renderOrders(); }); }
-function saveOrders(){ localStorage.setItem(INBOX_KEY, JSON.stringify(orders)); renderOrders(); }
-function renderOrders(){ const el=document.getElementById('orderList'); let newC=orders.filter(o=>o.status.includes("NEW")).length; let actC=orders.filter(o=>o.status.includes("ACCEPTED")||o.status.includes("PICKED")).length; let doneC=orders.filter(o=>o.status.includes("DELIVERED")).length; document.getElementById('statNew').innerText=newC; document.getElementById('statActive').innerText=actC; document.getElementById('statDone').innerText=doneC; if(orders.length===0){ el.innerHTML="<p class='mut'>No orders yet.<br>1. Ask customer to place order in Customer App<br>2. Or ask them to send you Order Code on WhatsApp and type it above.</p>"; return; } el.innerHTML=orders.map((o,i)=>{ let cls="order"; let badge='<span class="badge badge-new">NEW</span>'; if(o.status.includes("ACCEPTED")){ cls+=" accepted"; badge='<span class="badge badge-acc">ACCEPTED</span>'; } if(o.status.includes("PICKED")){ cls+=" accepted"; badge='<span class="badge badge-pick">PICKED UP</span>'; } if(o.status.includes("DELIVERED")){ cls+=" done"; badge='<span class="badge badge-done">DELIVERED</span>'; } let btns=""; if(o.status.includes("NEW")) btns+=`<button class="btn green" onclick="changeStatus(${i},'ACCEPTED - Driver is coming')">✅ ACCEPT ORDER</button>`; if(o.status.includes("ACCEPTED")) btns+=`<button class="btn blue" onclick="changeStatus(${i},'PICKED UP - Driver picked up')">📦 PICKED UP</button>`; if(o.status.includes("PICKED")) btns+=`<button class="btn green" onclick="changeStatus(${i},'DELIVERED ✅')">🏁 DELIVERED</button>`; btns+=`<button class="btn black" onclick="callCustomer('${o.phone}')">📞 CALL CUSTOMER</button>`; btns+=`<button class="btn yellow" onclick="whatsappCustomer(${i})">💬 WHATSAPP CUSTOMER</button>`; if(o.status.includes("DELIVERED")) btns+=`<button class="btn grey" onclick="deleteOrder(${i})">🗑 DELETE</button>`; return `<div class="${cls}"><div style="display:flex;justify-content:space-between"><b>${o.code}</b>${badge}</div><small>${o.time||""}</small><br><b>Customer:</b> ${o.customer}<br><b>Phone:</b> ${o.phone}<br><b>Address:</b> ${o.address}<br><b>Note:</b> ${o.note||"None"}<br><br><b>Items:</b><br>${(o.items||[]).map(it=>`• ${it.shop||""} - ${it.name} ${it.price? "(R"+it.price+")" : "(Price to be confirmed)"}`).join("<br>")}<br><br><b>Delivery:</b> ${o.deliveryFee||"From R30"}<br><b>Total:</b> ${o.total||"To be confirmed"}<br><b>Status:</b> ${o.status}${btns}</div>`; }).join(''); }
-// FIXED: No WhatsApp popup - just update Firebase, customer sees it in their App
-function changeStatus(idx, newStatus){
+let chatListeners = {};
+
+function waNumber(phone) {
+  let p = (phone || "").replace(/\D/g, '');
+  if (p.startsWith('0')) p = '27' + p.slice(1);
+  if (p.length === 9) p = '27' + p;
+  return p;
+}
+function showTab(t) {
+  document.getElementById('createForm').classList.toggle('hidden', t !== 'create');
+  document.getElementById('loginForm').classList.toggle('hidden', t !== 'login');
+  document.getElementById('btnCreateTab').className = t === 'create' ? 'btn yellow' : 'btn grey';
+  document.getElementById('btnLoginTab').className = t === 'login' ? 'btn yellow' : 'btn grey';
+}
+function getDrivers() {
+  return JSON.parse(localStorage.getItem('kasi_drivers') || '{}');
+}
+function saveDrivers(d) {
+  localStorage.setItem('kasi_drivers', JSON.stringify(d));
+}
+function showMsg(m) {
+  document.getElementById('authMsg').innerText = m;
+}
+function createAccount() {
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim().replace(/\s/g, '');
+  const area = document.getElementById('regArea').value.trim();
+  const vehicle = document.getElementById('regVehicle').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if (!name || !phone || !area) { showMsg("Please fill Name, Phone and Area"); return; }
+  if (!pass || pass.length < 4) { showMsg("Password must be at least 4 characters. You can use letters + numbers, e.g. Thabo123"); return; }
+  if (!/^[A-Za-z0-9@#_.\-!]+$/.test(pass)) { showMsg("Password can use letters, numbers and @ # _ . - !"); return; }
+  let drivers = getDrivers();
+  drivers[phone] = { name, phone, area, vehicle, pass };
+  saveDrivers(drivers);
+  localStorage.setItem('kasi_driver_current', phone);
+  loginSuccess(drivers[phone]);
+}
+function login() {
+  const phone = document.getElementById('loginPhone').value.trim().replace(/\s/g, '');
+  const pass = document.getElementById('loginPass').value;
+  let drivers = getDrivers();
+  if (!drivers[phone]) { showMsg("No account for this number. Tap CREATE ACCOUNT."); return; }
+  if (drivers[phone].pass !== pass) { showMsg("Wrong password."); return; }
+  localStorage.setItem('kasi_driver_current', phone);
+  loginSuccess(drivers[phone]);
+}
+function loginSuccess(d) {
+  currentDriver = d;
+  document.getElementById('authPage').classList.add('hidden');
+  document.getElementById('mainPage').classList.remove('hidden');
+  document.getElementById('welcomeName').innerText = "Hello, " + d.name + " 👋";
+  document.getElementById('welcomeInfo').innerText = d.phone + " • " + d.area + " • " + (d.vehicle || "");
+  updateOnlineUI();
+  loadOrders();
+}
+function logout() {
+  localStorage.removeItem('kasi_driver_current');
+  location.reload();
+}
+function updateOnlineUI() {
+  document.getElementById('onlineText').innerText = isOnline ? "You are ONLINE ✅" : "You are OFFLINE";
+  document.getElementById('onlineBtn').innerText = isOnline ? "GO OFFLINE" : "GO ONLINE";
+  document.getElementById('onlineBtn').className = isOnline ? "on" : "off";
+}
+function toggleOnline() {
+  isOnline = !isOnline;
+  localStorage.setItem('kasi_driver_online', isOnline ? '1' : '0');
+  updateOnlineUI();
+  if (isOnline) loadOrders();
+}
+function loadOrders() {
+  if (firebaseListening) { renderOrders(); return; }
+  firebaseListening = true;
+  firebase.database().ref('orders').on('value', function(snap) {
+    var data = snap.val() || {};
+    var fbOrders = Object.keys(data).map(function(k) {
+      var o = data[k];
+      o._fbKey = k;
+      return o;
+    }).reverse();
+    var localOrders = JSON.parse(localStorage.getItem(INBOX_KEY) || '[]');
+    var codes = {};
+    fbOrders.forEach(function(o) { codes[o.code] = true; });
+    var onlyLocal = localOrders.filter(function(o) { return !codes[o.code]; });
+    orders = fbOrders.concat(onlyLocal);
+    renderOrders();
+  });
+}
+function saveOrders() {
+  localStorage.setItem(INBOX_KEY, JSON.stringify(orders));
+  renderOrders();
+}
+
+// CHAT + CALL + CONFIRM - NEW
+function sendChat(code) {
+  const inp = document.getElementById('chatInput-' + code);
+  const text = inp.value.trim();
+  if (!text) return;
+  const sender = currentDriver ? currentDriver.name + " (Driver 🛵)" : "Driver 🛵";
+  firebase.database().ref('orderChats/' + code).push({
+    sender: sender,
+    text: text,
+    time: new Date().toLocaleString()
+  });
+  inp.value = "";
+}
+function askToConfirm(code) {
+  firebase.database().ref('orderChats/' + code).push({
+    sender: "Driver 🛵",
+    text: "CONFIRM REQUEST: Do you really want these items? Please tap YES GO BUY or NO CANCEL below. I will NOT buy until you say YES.",
+    time: new Date().toLocaleString()
+  });
+  alert("✅ Confirm request sent! Wait for customer to tap YES. Do NOT buy yet.");
+}
+function renderOrders() {
+  const el = document.getElementById('orderList');
+  let newC = orders.filter(o => (o.status || "").includes("NEW") || (o.status || "").includes("WAITING") || (o.status || "").includes("CONFIRMED")).length;
+  let actC = orders.filter(o => (o.status || "").includes("ACCEPTED") || (o.status || "").includes("PICKED")).length;
+  let doneC = orders.filter(o => (o.status || "").includes("DELIVERED")).length;
+  document.getElementById('statNew').innerText = newC;
+  document.getElementById('statActive').innerText = actC;
+  document.getElementById('statDone').innerText = doneC;
+  if (orders.length === 0) {
+    el.innerHTML = "<p class='mut'>No orders yet.<br>1. Ask customer to place order in Customer App<br>2. Or ask them to send you Order Code on WhatsApp and type it above.</p>";
+    return;
+  }
+  el.innerHTML = orders.map((o, i) => {
+    let cls = "order";
+    let badge = '<span class="badge badge-new">NEW</span>';
+    let status = o.status || "";
+
+    if (status.includes("WAITING")) {
+      cls += " new";
+      badge = '<span class="badge badge-wait">⏳ WAITING FOR CONFIRM</span>';
+    } else if (status.includes("CONFIRMED")) {
+      cls += " accepted";
+      badge = '<span class="badge badge-confirm">✅ CONFIRMED - GO BUY</span>';
+    } else if (status.includes("CANCELLED")) {
+      badge = '<span class="badge" style="background:#ff4444">❌ CANCELLED</span>';
+    } else if (status.includes("ACCEPTED")) {
+      cls += " accepted";
+      badge = '<span class="badge badge-acc">ACCEPTED</span>';
+    } else if (status.includes("PICKED")) {
+      cls += " accepted";
+      badge = '<span class="badge badge-pick">PICKED UP</span>';
+    } else if (status.includes("DELIVERED")) {
+      cls += " done";
+      badge = '<span class="badge badge-done">DELIVERED</span>';
+    }
+
+    let btns = "";
+
+    // STEP 1 - WAITING: Must ask to confirm first, cannot ACCEPT yet
+    if (status.includes("WAITING")) {
+      btns += `<div class="confirmBox"><b>⏳ DO NOT BUY YET!</b><br><small>Call / Chat customer first. Ask them to tap YES. Only then you can ACCEPT and go buy.</small></div>`;
+      btns += `<button class="btn purple" onclick="askToConfirm('${o.code}')">🛵 ASK CUSTOMER TO CONFIRM</button>`;
+    }
+
+    // STEP 2 - CONFIRMED or OLD NEW: Now safe to ACCEPT
+    if (status.includes("CONFIRMED") || (status.includes("NEW") && !status.includes("WAITING"))) {
+      btns += `<button class="btn green" onclick="changeStatus(${i}, 'ACCEPTED - Driver is coming')">✅ ACCEPT ORDER - GO BUY</button>`;
+    }
+
+    if (status.includes("ACCEPTED")) {
+      btns += `<button class="btn blue" onclick="changeStatus(${i}, 'PICKED UP - Driver picked up')">📦 PICKED UP</button>`;
+    }
+    if (status.includes("PICKED")) {
+      btns += `<button class="btn green" onclick="changeStatus(${i}, 'DELIVERED ✅')">🏁 DELIVERED</button>`;
+    }
+
+    btns += `<button class="btn black" onclick="callCustomer('${o.phone}')">📞 CALL CUSTOMER</button>`;
+    btns += `<button class="btn yellow" onclick="whatsappCustomer(${i})">💬 WHATSAPP CUSTOMER</button>`;
+    if (status.includes("DELIVERED")) {
+      btns += `<button class="btn grey" onclick="deleteOrder(${i})">🗑 DELETE</button>`;
+    }
+
+    return `<div class="${cls}">
+      <div style="display:flex;justify-content:space-between"><b>${o.code}</b>${badge}</div>
+      <small>${o.time || ""}</small><br>
+      <b>Customer:</b> ${o.customer}<br>
+      <b>Phone:</b> ${o.phone}<br>
+      <b>Address:</b> ${o.address}<br>
+      <b>Note:</b> ${o.note || "None"}<br><br>
+      <b>Items:</b><br>
+      ${(o.items || []).map(it => `• ${it.shop || ""} - ${it.name} ${it.price ? "(R" + it.price + ")" : "(Price to be confirmed)"}`).join("<br>")}<br><br>
+      <b>Delivery:</b> ${o.deliveryFee || "From R30"}<br>
+      <b>Total:</b> ${o.total || "To be confirmed"}<br>
+      <b>Status:</b> ${o.status}
+      ${btns}
+      <div class="chatBox">
+        <b>💬 Chat - Driver & Customer (LIVE)</b>
+        <div id="chatList-${o.code}"><p class="mut">Loading chat...</p></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="chatInput-${o.code}" placeholder="Type... e.g. Do you really want it? Should I buy now?" style="flex:1">
+          <button class="btn black" style="width:80px;margin-top:0" onclick="sendChat('${o.code}')">SEND</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Attach chat listeners - LIVE
+  orders.forEach(o => {
+    if (chatListeners[o.code]) return;
+    chatListeners[o.code] = true;
+    firebase.database().ref('orderChats/' + o.code).on('value', function(snap) {
+      var data = snap.val() || {};
+      var msgs = Object.values(data);
+      var box = document.getElementById('chatList-' + o.code);
+      if (box) {
+        if (msgs.length === 0) {
+          box.innerHTML = "<p class='mut'>No chat yet. Tap ASK TO CONFIRM to start.</p>";
+        } else {
+          box.innerHTML = msgs.map(m => `<div class="chatMsg"><b>${m.sender}:</b> ${m.text}<br><small>${m.time || ""}</small></div>`).join('');
+        }
+      }
+    });
+  });
+}
+
+function changeStatus(idx, newStatus) {
   orders[idx].status = newStatus;
-  if(orders[idx]._fbKey){ firebase.database().ref('orders/'+orders[idx]._fbKey+'/status').set(newStatus); }
+  if (orders[idx]._fbKey) {
+    firebase.database().ref('orders/' + orders[idx]._fbKey + '/status').set(newStatus);
+  }
   saveOrders();
   alert("✅ Updated! Customer will see: " + newStatus + " in their App.");
 }
-function callCustomer(phone){ window.location.href="tel:"+phone; }
-function whatsappCustomer(i){ let o=orders[i]; let msg=`Hi ${o.customer}, this is ${currentDriver.name} from Kasi Rush Driver. About your order ${o.code} - ${o.status}.`; window.open(`https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(msg)}`,'_blank'); }
-function deleteOrder(i){ if(confirm("Delete this order?")){ if(orders[i]._fbKey){ firebase.database().ref('orders/'+orders[i]._fbKey).remove(); } orders.splice(i,1); saveOrders(); } }
-function clearDone(){ orders.forEach(function(o){ if(o.status.includes("DELIVERED") && o._fbKey){ firebase.database().ref('orders/'+o._fbKey).remove(); } }); orders=orders.filter(o=>!o.status.includes("DELIVERED")); saveOrders(); alert("Delivered orders cleared"); }
-function openWhatsApp(){ window.open("https://wa.me/","_blank"); }
-function findByCode(){ const code=document.getElementById('codeInput').value.trim().toUpperCase(); if(!code){ alert("Type order code, e.g. KR-4821"); return; } let found=orders.find(o=>o.code===code); if(found){ document.getElementById('codeResult').innerHTML=`<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px"><b>Found ${found.code}</b><br>${found.customer} - ${found.address}<br>Status: ${found.status}<br>Scroll down to Orders to accept it.</div>`; return; } if(confirm("Order "+code+" not found in this phone inbox. Add it manually? You can fill details from WhatsApp.")){ let cust=prompt("Customer name from WhatsApp?")||"Customer"; let phone=prompt("Customer phone?")||""; let addr=prompt("Delivery address?")||""; let itemsTxt=prompt("Items? e.g. KFC - Streetwise 2")||""; let newOrder={code,customer:cust,phone,address:addr,note:"Added via code",items:[{shop:"",name:itemsTxt,price:""}],status:"NEW - Sent to Driver",time:new Date().toLocaleString(),deliveryFee:"From R30",total:"To be confirmed"}; var ref = firebase.database().ref('orders').push(newOrder); newOrder._fbKey = ref.key; orders.unshift(newOrder); saveOrders(); document.getElementById('codeResult').innerHTML=`<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px">Added ${code}. Scroll down to accept it.</div>`; } }
-window.onload=()=>{ let phone=localStorage.getItem('kasi_driver_current'); let drivers=getDrivers(); if(phone && drivers[phone]) loginSuccess(drivers[phone]); };
+function callCustomer(phone) {
+  window.location.href = "tel:" + phone;
+}
+function whatsappCustomer(i) {
+  let o = orders[i];
+  let msg = `Hi ${o.customer}, this is ${currentDriver.name} from Kasi Rush Driver. About your order ${o.code} - ${o.status}.`;
+  window.open(`https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function deleteOrder(i) {
+  if (confirm("Delete this order?")) {
+    if (orders[i]._fbKey) { firebase.database().ref('orders/' + orders[i]._fbKey).remove(); }
+    orders.splice(i, 1);
+    saveOrders();
+  }
+}
+function clearDone() {
+  orders.forEach(function(o) {
+    if ((o.status || "").includes("DELIVERED") && o._fbKey) {
+      firebase.database().ref('orders/' + o._fbKey).remove();
+    }
+  });
+  orders = orders.filter(o => !(o.status || "").includes("DELIVERED"));
+  saveOrders();
+  alert("Delivered orders cleared");
+}
+function openWhatsApp() {
+  window.open("https://wa.me/", '_blank');
+}
+function findByCode() {
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  if (!code) { alert("Type order code, e.g. KR-4821"); return; }
+  let found = orders.find(o => o.code === code);
+  if (found) {
+    document.getElementById('codeResult').innerHTML = `<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px"><b>Found ${found.code}</b><br>${found.customer} - ${found.address}<br>Status: ${found.status}<br>Scroll down to Orders to accept it.</div>`;
+    return;
+  }
+  if (confirm("Order " + code + " not found in this phone inbox. Add it manually? You can fill details from WhatsApp.")) {
+    let cust = prompt("Customer name from WhatsApp?") || "Customer";
+    let phone = prompt("Customer phone?") || "";
+    let addr = prompt("Delivery address?") || "";
+    let itemsTxt = prompt("Items? e.g. KFC - Streetwise 2") || "";
+    let newOrder = {
+      code,
+      customer: cust,
+      phone,
+      address: addr,
+      note: "Added via code",
+      items: [{ shop: "", name: itemsTxt, price: "" }],
+      status: "WAITING FOR CONFIRM - Driver will call/chat first",
+      time: new Date().toLocaleString(),
+      deliveryFee: "From R30",
+      total: "To be confirmed"
+    };
+    var ref = firebase.database().ref('orders').push(newOrder);
+    newOrder._fbKey = ref.key;
+    orders.unshift(newOrder);
+    saveOrders();
+    document.getElementById('codeResult').innerHTML = `<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px">Added ${code}. Scroll down to accept it.</div>`;
+  }
+}
+window.onload = () => {
+  let phone = localStorage.getItem('kasi_driver_current');
+  let drivers = getDrivers();
+  if (phone && drivers[phone]) loginSuccess(drivers[phone]);
+};
 </script>
 </body>
-</html>
+                  </html>
