@@ -236,6 +236,33 @@ input:focus {
   margin-top: 10px;
   text-align: center;
 }
+.callOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #111;
+  color: #fff;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+.callOverlay .avatar {
+  width: 110px;
+  height: 110px;
+  background: #ffcc00;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+  margin-bottom: 14px;
+}
 </style>
 </head>
 <body>
@@ -245,8 +272,20 @@ input:focus {
   <button onclick="logout()">Logout</button>
 </div>
 
-<div class="banner">
-  ⚡ Driver App • Accept Orders • Earn • From R30 Delivery
+<div class="banner">⚡ Driver App • Accept Orders • Earn • From R30 Delivery</div>
+
+<!-- IN-APP CALL SCREEN - Hidden until someone calls -->
+<div id="callOverlay" class="callOverlay hidden">
+  <div class="avatar">👤</div>
+  <h2 id="callTitle">Customer is calling...</h2>
+  <p id="callStatus" style="color:#ccc">Ringing... Answer inside app. No airtime used.</p>
+  <p id="callTimer" style="font-size:28px;font-weight:900">00:00</p>
+  <div style="width:100%;max-width:360px">
+    <button id="answerBtn" class="btn green" onclick="answerInAppCall()">✅ ANSWER CALL</button>
+    <button id="muteBtn" class="btn grey hidden" onclick="toggleMute()">🔇 MUTE</button>
+    <button class="btn red" onclick="endInAppCall()">❌ END CALL / DECLINE</button>
+  </div>
+  <p style="color:#999;font-size:13px;margin-top:10px">In-App Call • Uses internet / data • Real numbers are hidden</p>
 </div>
 
 <div id="authPage" class="card">
@@ -258,16 +297,16 @@ input:focus {
   </div>
   <div id="createForm">
     <label>Your Full Name</label>
-    <input id="regName" placeholder="Your Full Name" autocomplete="name">
+    <input id="regName" placeholder="Your Full Name">
     <label>Your Phone Number</label>
-    <input id="regPhone" placeholder="Your Phone Number" inputmode="tel" autocomplete="tel">
+    <input id="regPhone" placeholder="Your Phone Number - kept private, never shown to customer" inputmode="tel">
     <label>Your Area / Block</label>
     <input id="regArea" placeholder="Your Area / Block">
     <label>Your Bike / Car - e.g. Scooter / Bike / Car</label>
     <input id="regVehicle" placeholder="Your Bike / Car">
     <label>Create a Password</label>
     <input id="regPass" type="password" placeholder="Create a Password">
-    <p class="small" style="text-align:left">Password can be letters + numbers. Example: Thabo123. Minimum 4 characters. You can use your name or number.</p>
+    <p class="small" style="text-align:left">Password can be letters + numbers. Example: Thabo123. Minimum 4 characters.</p>
     <button class="btn yellow" onclick="createAccount()">✅ CREATE MY DRIVER ACCOUNT</button>
     <p class="small">Already have account? Tap LOGIN above.</p>
   </div>
@@ -299,8 +338,8 @@ input:focus {
   </div>
 
   <div class="card">
-    <h2>🔑 Got Order Code from 【entity-WhatsApp¦canonical_name=WhatsApp】?</h2>
-    <p class="mut">Customer sends you order on 【entity-WhatsApp¦canonical_name=WhatsApp】 with code like KR-4821. Type it here to load it.</p>
+    <h2>🔑 Got Order Code from WhatsApp?</h2>
+    <p class="mut">Customer sends you order on WhatsApp with code like KR-4821. Type it here to load it.</p>
     <label>Order Code</label>
     <input id="codeInput" placeholder="Order Code">
     <button class="btn blue" onclick="findByCode()">🔍 FIND ORDER</button>
@@ -309,16 +348,18 @@ input:focus {
 
   <div class="card">
     <h2>📦 Orders</h2>
-    <p class="mut">New orders from Customer App appear here + from 【entity-WhatsApp¦canonical_name=WhatsApp】. Chat + Call + Confirm inside each order. Do NOT buy until customer says YES.</p>
+    <p class="mut">New orders appear here. Chat + In-App Call + Voice Note inside each order. Do NOT buy until customer says YES.</p>
     <div id="orderList"></div>
   </div>
 
   <div class="card">
     <h2>📞 Quick Actions</h2>
-    <button class="btn green" onclick="openWhatsApp()">📱 OPEN 【entity-WHATSAPP¦canonical_name=WhatsApp】</button>
+    <button class="btn green" onclick="openWhatsApp()">📱 OPEN WHATSAPP</button>
     <button class="btn black" onclick="clearDone()">🧹 CLEAR DELIVERED ORDERS</button>
   </div>
 </div>
+
+<audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
 
 <script>
 var firebaseConfig = {
@@ -338,6 +379,20 @@ let currentDriver = null;
 let isOnline = localStorage.getItem('kasi_driver_online') === '1';
 let orders = [];
 let chatListeners = {};
+let chatCache = {};
+
+// IN-APP CALL + VOICE NOTE - NEW
+let myPC = null;
+let myStream = null;
+let currentCallCode = null;
+let isCaller = false;
+let callTimerInt = null;
+let callSeconds = 0;
+let isMuted = false;
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+let callListeners = {};
 
 function waNumber(phone) {
   let p = (phone || "").replace(/\D/g, '');
@@ -367,8 +422,7 @@ function createAccount() {
   const vehicle = document.getElementById('regVehicle').value.trim();
   const pass = document.getElementById('regPass').value;
   if (!name || !phone || !area) { showMsg("Please fill Name, Phone and Area"); return; }
-  if (!pass || pass.length < 4) { showMsg("Password must be at least 4 characters. You can use letters + numbers, e.g. Thabo123"); return; }
-  if (!/^[A-Za-z0-9@#_.\-!]+$/.test(pass)) { showMsg("Password can use letters, numbers and @ # _ . - !"); return; }
+  if (!pass || pass.length < 4) { showMsg("Password must be at least 4 characters."); return; }
   let drivers = getDrivers();
   drivers[phone] = { name, phone, area, vehicle, pass };
   saveDrivers(drivers);
@@ -389,7 +443,7 @@ function loginSuccess(d) {
   document.getElementById('authPage').classList.add('hidden');
   document.getElementById('mainPage').classList.remove('hidden');
   document.getElementById('welcomeName').innerText = "Hello, " + d.name + " 👋";
-  document.getElementById('welcomeInfo').innerText = d.phone + " • " + d.area + " • " + (d.vehicle || "");
+  document.getElementById('welcomeInfo').innerText = d.name + " • " + d.area + " • " + (d.vehicle || "") + " • Number kept private";
   updateOnlineUI();
   loadOrders();
 }
@@ -431,27 +485,213 @@ function saveOrders() {
   renderOrders();
 }
 
-// CHAT + CALL + CONFIRM - NEW
+// CHAT + VOICE NOTE
+function renderChat(code) {
+  var box = document.getElementById('chatList-' + code);
+  if (!box) return;
+  var msgs = chatCache[code] || [];
+  if (msgs.length === 0) {
+    box.innerHTML = "<p class='mut'>No chat yet. Tap ASK TO CONFIRM to start.</p>";
+  } else {
+    box.innerHTML = msgs.map(m => {
+      if (m.type === 'voice') {
+        return `<div class="chatMsg"><b>${m.sender}:</b> 🎤 Voice Note<br><audio controls src="${m.audio}" style="width:100%"></audio><br><small>${m.time || ""}</small></div>`;
+      }
+      return `<div class="chatMsg"><b>${m.sender}:</b> ${m.text}<br><small>${m.time || ""}</small></div>`;
+    }).join('');
+  }
+}
+function startChatListener(code) {
+  if (chatListeners[code]) return;
+  chatListeners[code] = true;
+  firebase.database().ref('orderChats/' + code).on('value', function(snap) {
+    var data = snap.val() || {};
+    chatCache[code] = Object.values(data);
+    renderChat(code);
+  });
+}
 function sendChat(code) {
   const inp = document.getElementById('chatInput-' + code);
   const text = inp.value.trim();
   if (!text) return;
   const sender = currentDriver ? currentDriver.name + " (Driver 🛵)" : "Driver 🛵";
   firebase.database().ref('orderChats/' + code).push({
-    sender: sender,
-    text: text,
-    time: new Date().toLocaleString()
+    sender: sender, text: text, type: 'text', time: new Date().toLocaleString()
   });
   inp.value = "";
 }
 function askToConfirm(code) {
   firebase.database().ref('orderChats/' + code).push({
-    sender: "Driver 🛵",
-    text: "CONFIRM REQUEST: Do you really want these items? Please tap YES GO BUY or NO CANCEL below. I will NOT buy until you say YES.",
-    time: new Date().toLocaleString()
+    sender: "Driver 🛵", text: "CONFIRM REQUEST: Do you really want these items? Please tap YES GO BUY or NO CANCEL below. I will NOT buy until you say YES.", type: 'text', time: new Date().toLocaleString()
   });
   alert("✅ Confirm request sent! Wait for customer to tap YES. Do NOT buy yet.");
 }
+
+// VOICE NOTE - Tap to record, Tap to send
+async function toggleVoiceNote(code, btn) {
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          firebase.database().ref('orderChats/' + code).push({
+            sender: currentDriver.name + " (Driver 🛵)", type: 'voice', audio: reader.result, text: "Voice Note", time: new Date().toLocaleString()
+          });
+        };
+        reader.readAsDataURL(blob);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      btn.innerText = "⏹ STOP - SEND";
+      btn.style.background = "#ff4444";
+      btn.style.color = "#fff";
+    } catch (e) {
+      alert("Please allow microphone to send voice note.");
+    }
+  } else {
+    mediaRecorder.stop();
+    isRecording = false;
+    btn.innerText = "🎤 VOICE NOTE - Tap to record, Tap to send";
+    btn.style.background = "#111";
+    btn.style.color = "#fff";
+  }
+}
+
+// IN-APP CALL - WebRTC via Firebase, no real number, uses internet
+function createPC(code) {
+  myPC = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  myPC.onicecandidate = e => {
+    if (e.candidate) {
+      const path = isCaller ? 'calls/' + code + '/candidatesCaller' : 'calls/' + code + '/candidatesCallee';
+      firebase.database().ref(path).push(JSON.stringify(e.candidate));
+    }
+  };
+  myPC.ontrack = e => {
+    document.getElementById('remoteAudio').srcObject = e.streams[0];
+  };
+  return myPC;
+}
+async function startInAppCall(code) {
+  currentCallCode = code;
+  isCaller = true;
+  document.getElementById('callOverlay').classList.remove('hidden');
+  document.getElementById('callTitle').innerText = "Calling Customer...";
+  document.getElementById('callStatus').innerText = "Ringing inside app... Uses internet, no airtime, number hidden.";
+  document.getElementById('answerBtn').classList.add('hidden');
+  document.getElementById('muteBtn').classList.remove('hidden');
+  try {
+    myStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    createPC(code);
+    myStream.getTracks().forEach(t => myPC.addTrack(t, myStream));
+    const offer = await myPC.createOffer();
+    await myPC.setLocalDescription(offer);
+    await firebase.database().ref('calls/' + code).set({
+      from: "Driver", fromName: currentDriver.name, status: "ringing", offer: JSON.stringify(offer), time: Date.now()
+    });
+    firebase.database().ref('calls/' + code + '/answer').on('value', async snap => {
+      const ans = snap.val();
+      if (ans && myPC && !myPC.remoteDescription) {
+        await myPC.setRemoteDescription(new RTCSessionDescription(JSON.parse(ans)));
+        document.getElementById('callStatus').innerText = "Connected ✅ Talking...";
+        startCallTimer();
+      }
+    });
+    firebase.database().ref('calls/' + code + '/candidatesCallee').on('child_added', snap => {
+      if (myPC) myPC.addIceCandidate(new RTCIceCandidate(JSON.parse(snap.val()))).catch(() => {});
+    });
+    firebase.database().ref('calls/' + code + '/status').on('value', snap => {
+      if (snap.val() === 'ended') endInAppCall(false);
+    });
+    setTimeout(() => {
+      if (document.getElementById('callStatus').innerText.includes("Ringing")) {
+        document.getElementById('callStatus').innerText = "No answer - Customer is offline. Send a voice note instead.";
+      }
+    }, 30000);
+  } catch (e) {
+    alert("Please allow microphone for in-app call.");
+    endInAppCall(false);
+  }
+}
+async function answerInAppCall() {
+  if (!currentCallCode) return;
+  document.getElementById('answerBtn').classList.add('hidden');
+  document.getElementById('muteBtn').classList.remove('hidden');
+  document.getElementById('callStatus').innerText = "Connected ✅ Talking...";
+  startCallTimer();
+  try {
+    const snap = await firebase.database().ref('calls/' + currentCallCode).once('value');
+    const call = snap.val();
+    if (!call) return;
+    myStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    createPC(currentCallCode);
+    myStream.getTracks().forEach(t => myPC.addTrack(t, myStream));
+    await myPC.setRemoteDescription(new RTCSessionDescription(JSON.parse(call.offer)));
+    const answer = await myPC.createAnswer();
+    await myPC.setLocalDescription(answer);
+    await firebase.database().ref('calls/' + currentCallCode + '/answer').set(JSON.stringify(answer));
+    await firebase.database().ref('calls/' + currentCallCode + '/status').set('connected');
+    firebase.database().ref('calls/' + currentCallCode + '/candidatesCaller').on('child_added', s => {
+      if (myPC) myPC.addIceCandidate(new RTCIceCandidate(JSON.parse(s.val()))).catch(() => {});
+    });
+  } catch (e) {
+    alert("Microphone needed for call.");
+  }
+}
+function startCallTimer() {
+  callSeconds = 0;
+  if (callTimerInt) clearInterval(callTimerInt);
+  callTimerInt = setInterval(() => {
+    callSeconds++;
+    const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+    const s = String(callSeconds % 60).padStart(2, '0');
+    document.getElementById('callTimer').innerText = m + ":" + s;
+  }, 1000);
+}
+function toggleMute() {
+  if (!myStream) return;
+  isMuted = !isMuted;
+  myStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+  document.getElementById('muteBtn').innerText = isMuted ? "🔊 UNMUTE" : "🔇 MUTE";
+}
+function endInAppCall(sendSignal = true) {
+  if (sendSignal && currentCallCode) {
+    firebase.database().ref('calls/' + currentCallCode + '/status').set('ended');
+  }
+  if (callTimerInt) clearInterval(callTimerInt);
+  if (myPC) { try { myPC.close(); } catch (e) {} myPC = null; }
+  if (myStream) { myStream.getTracks().forEach(t => t.stop()); myStream = null; }
+  document.getElementById('callOverlay').classList.add('hidden');
+  document.getElementById('callTimer').innerText = "00:00";
+  document.getElementById('answerBtn').classList.remove('hidden');
+  document.getElementById('muteBtn').classList.add('hidden');
+  currentCallCode = null;
+}
+function listenForIncomingCalls(code) {
+  if (callListeners[code]) return;
+  callListeners[code] = true;
+  firebase.database().ref('calls/' + code).on('value', snap => {
+    const call = snap.val();
+    if (!call) return;
+    if (call.status === 'ringing' && call.from !== 'Driver' && !currentCallCode) {
+      currentCallCode = code;
+      isCaller = false;
+      document.getElementById('callOverlay').classList.remove('hidden');
+      document.getElementById('callTitle').innerText = (call.fromName || "Customer") + " is calling you...";
+      document.getElementById('callStatus').innerText = "In-App Call • Answer inside app • No number shown";
+      document.getElementById('answerBtn').classList.remove('hidden');
+    }
+    if (call.status === 'ended' && currentCallCode === code) {
+      endInAppCall(false);
+    }
+  });
+}
+
 function renderOrders() {
   const el = document.getElementById('orderList');
   let newC = orders.filter(o => (o.status || "").includes("NEW") || (o.status || "").includes("WAITING") || (o.status || "").includes("CONFIRMED")).length;
@@ -461,14 +701,13 @@ function renderOrders() {
   document.getElementById('statActive').innerText = actC;
   document.getElementById('statDone').innerText = doneC;
   if (orders.length === 0) {
-    el.innerHTML = "<p class='mut'>No orders yet.<br>1. Ask customer to place order in Customer App<br>2. Or ask them to send you Order Code on WhatsApp and type it above.</p>";
+    el.innerHTML = "<p class='mut'>No orders yet.</p>";
     return;
   }
   el.innerHTML = orders.map((o, i) => {
     let cls = "order";
     let badge = '<span class="badge badge-new">NEW</span>';
     let status = o.status || "";
-
     if (status.includes("WAITING")) {
       cls += " new";
       badge = '<span class="badge badge-wait">⏳ WAITING FOR CONFIRM</span>';
@@ -489,26 +728,20 @@ function renderOrders() {
     }
 
     let btns = "";
-
-    // STEP 1 - WAITING: Must ask to confirm first, cannot ACCEPT yet
     if (status.includes("WAITING")) {
       btns += `<div class="confirmBox"><b>⏳ DO NOT BUY YET!</b><br><small>Call / Chat customer first. Ask them to tap YES. Only then you can ACCEPT and go buy.</small></div>`;
       btns += `<button class="btn purple" onclick="askToConfirm('${o.code}')">🛵 ASK CUSTOMER TO CONFIRM</button>`;
     }
-
-    // STEP 2 - CONFIRMED or OLD NEW: Now safe to ACCEPT
     if (status.includes("CONFIRMED") || (status.includes("NEW") && !status.includes("WAITING"))) {
       btns += `<button class="btn green" onclick="changeStatus(${i}, 'ACCEPTED - Driver is coming')">✅ ACCEPT ORDER - GO BUY</button>`;
     }
-
     if (status.includes("ACCEPTED")) {
       btns += `<button class="btn blue" onclick="changeStatus(${i}, 'PICKED UP - Driver picked up')">📦 PICKED UP</button>`;
     }
     if (status.includes("PICKED")) {
       btns += `<button class="btn green" onclick="changeStatus(${i}, 'DELIVERED ✅')">🏁 DELIVERED</button>`;
     }
-
-    btns += `<button class="btn black" onclick="callCustomer('${o.phone}')">📞 CALL CUSTOMER</button>`;
+    btns += `<button class="btn blue" onclick="startInAppCall('${o.code}')">📞 IN-APP CALL - No number</button>`;
     btns += `<button class="btn yellow" onclick="whatsappCustomer(${i})">💬 WHATSAPP CUSTOMER</button>`;
     if (status.includes("DELIVERED")) {
       btns += `<button class="btn grey" onclick="deleteOrder(${i})">🗑 DELETE</button>`;
@@ -518,7 +751,6 @@ function renderOrders() {
       <div style="display:flex;justify-content:space-between"><b>${o.code}</b>${badge}</div>
       <small>${o.time || ""}</small><br>
       <b>Customer:</b> ${o.customer}<br>
-      <b>Phone:</b> ${o.phone}<br>
       <b>Address:</b> ${o.address}<br>
       <b>Note:</b> ${o.note || "None"}<br><br>
       <b>Items:</b><br>
@@ -534,26 +766,16 @@ function renderOrders() {
           <input id="chatInput-${o.code}" placeholder="Type... e.g. Do you really want it? Should I buy now?" style="flex:1">
           <button class="btn black" style="width:80px;margin-top:0" onclick="sendChat('${o.code}')">SEND</button>
         </div>
+        <button class="btn black" id="voiceBtn-${o.code}" onclick="toggleVoiceNote('${o.code}', this)">🎤 VOICE NOTE - Tap to record, Tap to send</button>
+        <p class="mut" style="text-align:center;font-size:12px">Voice Note works even if customer is offline. Call needs both online.</p>
       </div>
     </div>`;
   }).join('');
 
-  // Attach chat listeners - LIVE
   orders.forEach(o => {
-    if (chatListeners[o.code]) return;
-    chatListeners[o.code] = true;
-    firebase.database().ref('orderChats/' + o.code).on('value', function(snap) {
-      var data = snap.val() || {};
-      var msgs = Object.values(data);
-      var box = document.getElementById('chatList-' + o.code);
-      if (box) {
-        if (msgs.length === 0) {
-          box.innerHTML = "<p class='mut'>No chat yet. Tap ASK TO CONFIRM to start.</p>";
-        } else {
-          box.innerHTML = msgs.map(m => `<div class="chatMsg"><b>${m.sender}:</b> ${m.text}<br><small>${m.time || ""}</small></div>`).join('');
-        }
-      }
-    });
+    startChatListener(o.code);
+    renderChat(o.code);
+    listenForIncomingCalls(o.code);
   });
 }
 
@@ -564,9 +786,6 @@ function changeStatus(idx, newStatus) {
   }
   saveOrders();
   alert("✅ Updated! Customer will see: " + newStatus + " in their App.");
-}
-function callCustomer(phone) {
-  window.location.href = "tel:" + phone;
 }
 function whatsappCustomer(i) {
   let o = orders[i];
@@ -601,28 +820,21 @@ function findByCode() {
     document.getElementById('codeResult').innerHTML = `<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px"><b>Found ${found.code}</b><br>${found.customer} - ${found.address}<br>Status: ${found.status}<br>Scroll down to Orders to accept it.</div>`;
     return;
   }
-  if (confirm("Order " + code + " not found in this phone inbox. Add it manually? You can fill details from WhatsApp.")) {
+  if (confirm("Order " + code + " not found. Add it manually?")) {
     let cust = prompt("Customer name from WhatsApp?") || "Customer";
     let phone = prompt("Customer phone?") || "";
     let addr = prompt("Delivery address?") || "";
     let itemsTxt = prompt("Items? e.g. KFC - Streetwise 2") || "";
     let newOrder = {
-      code,
-      customer: cust,
-      phone,
-      address: addr,
-      note: "Added via code",
+      code, customer: cust, phone, address: addr, note: "Added via code",
       items: [{ shop: "", name: itemsTxt, price: "" }],
       status: "WAITING FOR CONFIRM - Driver will call/chat first",
-      time: new Date().toLocaleString(),
-      deliveryFee: "From R30",
-      total: "To be confirmed"
+      time: new Date().toLocaleString(), deliveryFee: "From R30", total: "To be confirmed"
     };
     var ref = firebase.database().ref('orders').push(newOrder);
     newOrder._fbKey = ref.key;
     orders.unshift(newOrder);
     saveOrders();
-    document.getElementById('codeResult').innerHTML = `<div style="background:#e8ffe8;padding:12px;border-radius:10px;margin-top:10px">Added ${code}. Scroll down to accept it.</div>`;
   }
 }
 window.onload = () => {
@@ -632,4 +844,4 @@ window.onload = () => {
 };
 </script>
 </body>
-                  </html>
+                                  </html>
